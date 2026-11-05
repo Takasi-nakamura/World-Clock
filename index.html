@@ -109,12 +109,12 @@ h1{margin:0;font-size:28px;line-height:36px;font-weight:500;letter-spacing:0}
 .time-chooser{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .time-row{display:flex;flex-direction:column;gap:7px;min-width:0;align-items:stretch}
 .time-label{font-size:12px;color:var(--on-var);text-align:center;letter-spacing:.08em;font-weight:600}
-.wheel{height:220px;position:relative;overflow-x:hidden;overflow-y:auto;border-radius:22px;background:var(--container);border:1px solid var(--outline);touch-action:pan-y;overscroll-behavior-y:contain;scrollbar-width:none;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.wheel{height:76px;width:100%;position:relative;overflow-x:auto;overflow-y:hidden;border-radius:22px;background:var(--container);border:1px solid var(--outline);touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
 .wheel::-webkit-scrollbar{display:none}
-.wheel-track{padding:88px 0 88px;}
-.wheel-item{height:44px;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--on-var);scroll-snap-align:center;scroll-snap-stop:always;opacity:.48;transform:scale(.88);transition:opacity .16s,transform .16s,color .16s}
+.wheel-track{display:flex;width:max-content;height:100%;align-items:center;padding:0 calc(50% - 28px)}
+.wheel-item{flex:0 0 56px;width:56px;height:68px;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--on-var);scroll-snap-align:center;scroll-snap-stop:always;opacity:.48;transform:scale(.88);transition:opacity .16s,transform .16s,color .16s}
 .wheel-item.cur{opacity:1;transform:scale(1);color:var(--on);font-weight:600}
-.wheel::after{content:"";position:absolute;left:8px;right:8px;top:88px;height:44px;border-top:1px solid var(--outline);border-bottom:1px solid var(--outline);border-radius:12px;pointer-events:none;background:color-mix(in srgb,var(--primary) 7%,transparent)}
+.wheel::after{content:"";position:absolute;top:8px;bottom:8px;left:calc(50% - 28px);width:56px;border-left:1px solid var(--outline);border-right:1px solid var(--outline);border-radius:12px;pointer-events:none;background:color-mix(in srgb,var(--primary) 7%,transparent)}
 .wheel-hint{font-size:11px;color:var(--on-var);text-align:center;margin-top:4px}
 .time-chooser:focus-within .wheel{border-color:var(--primary)}
 .time-toggle{position:fixed;z-index:50;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(520px,calc(100vw - 28px));height:54px;border-radius:28px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:600;box-shadow:0 8px 26px rgba(0,0,0,.35);padding:0 20px}
@@ -184,7 +184,7 @@ body.time-open .time-toggle{background:var(--container-hi);color:var(--on);borde
       <button class="icon-btn" id="dnext" aria-label="次の日"><svg viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
     </div>
     <div class="time-chooser" aria-label="時刻を選択">
-      <div class="time-row"><span class="time-label">HOUR · 時</span><div class="wheel" id="wh" role="listbox" aria-label="時"><div class="wheel-track"></div></div><span class="wheel-hint">上下にスワイプ</span></div>
+      <div class="time-row"><span class="time-label">HOUR · 時</span><div class="wheel" id="wh" role="listbox" aria-label="時"><div class="wheel-track"></div></div><span class="wheel-hint">左右にスワイプ</span></div>
       <div class="time-row"><span class="time-label">MINUTE · 分</span><div class="wheel" id="wm" role="listbox" aria-label="分"><div class="wheel-track"></div></div><span class="wheel-hint">上下にスワイプ</span></div>
     </div>
     <div class="presets" id="presets"></div>
@@ -207,9 +207,9 @@ try{ALL=Intl.supportedValuesOf('timeZone').slice()}catch(e){
 }
 if(!ALL.includes('UTC'))ALL.push('UTC');
 // ブラウザ間のIANA別名・収録差を吸収し、代表的な地域は必ず候補に含める
-const EXTRA_ZONES=['Asia/Kolkata','Asia/Calcutta','Asia/Singapore','Asia/Dubai','Asia/Bangkok','Asia/Jakarta','Asia/Manila','Asia/Kuala_Lumpur','Asia/Dhaka','Asia/Kathmandu','Asia/Colombo','Asia/Ho_Chi_Minh','Asia/Riyadh','Asia/Tokyo','Asia/Seoul','Asia/Shanghai','Asia/Taipei','Europe/London','Europe/Paris','Europe/Berlin','Europe/Rome','Europe/Madrid','Europe/Moscow','Europe/Istanbul','America/New_York','America/Chicago','America/Denver','America/Los_Angeles','America/Toronto','America/Vancouver','America/Mexico_City','America/Sao_Paulo','Africa/Cairo','Africa/Johannesburg','Africa/Lagos','Africa/Nairobi','Australia/Perth','Australia/Sydney','Australia/Melbourne','Pacific/Auckland'];
+const EXTRA_ZONES=['Asia/Kolkata','Asia/Calcutta','Asia/Singapore','Asia/Dubai','Asia/Bangkok','Asia/Jakarta','Asia/Manila','Asia/Kuala_Lumpur','Asia/Dhaka','Asia/Kathmandu','Asia/Colombo','Asia/Ho_Chi_Minh','Asia/Riyadh','Asia/Tokyo','Asia/Seoul','Asia/Shanghai','Asia/Taipei','Europe/London','Europe/Paris','Europe/Berlin','Europe/Rome','Europe/Madrid','Europe/Moscow','Europe/Istanbul','America/New_York','America/Chicago','America/Denver','America/Phoenix','America/Los_Angeles','America/Toronto','America/Vancouver','America/Mexico_City','America/Sao_Paulo','Africa/Cairo','Africa/Johannesburg','Africa/Lagos','Africa/Nairobi','Australia/Perth','Australia/Sydney','Australia/Melbourne','Pacific/Auckland'];
 EXTRA_ZONES.forEach(id=>{try{new Intl.DateTimeFormat('en',{timeZone:id});if(!ALL.includes(id))ALL.push(id)}catch(e){}});
-const JA={Calcutta:'コルカタ',Kolkata:'コルカタ',Tokyo:'東京',Seoul:'ソウル',Shanghai:'上海',Hong_Kong:'香港',Taipei:'台北',Singapore:'シンガポール',Bangkok:'バンコク',Kolkata:'コルカタ',Calcutta:'コルカタ',Dubai:'ドバイ',Moscow:'モスクワ',London:'ロンドン',Paris:'パリ',Berlin:'ベルリン',Rome:'ローマ',Madrid:'マドリード',Cairo:'カイロ',Johannesburg:'ヨハネスブルグ',New_York:'ニューヨーク',Chicago:'シカゴ',Denver:'デンバー',Los_Angeles:'ロサンゼルス',Honolulu:'ホノルル',Anchorage:'アンカレッジ',Sao_Paulo:'サンパウロ',Sydney:'シドニー',Auckland:'オークランド',Toronto:'トロント',Mexico_City:'メキシコシティ',Istanbul:'イスタンブール',Jakarta:'ジャカルタ',Manila:'マニラ',Karachi:'カラチ',Tehran:'テヘラン',Lagos:'ラゴス',Nairobi:'ナイロビ',Vancouver:'バンクーバー',Delhi:'デリー',Mumbai:'ムンバイ',Ho_Chi_Minh:'ホーチミン',Kuala_Lumpur:'クアラルンプール',Riyadh:'リヤド',Doha:'ドーハ',Jerusalem:'エルサレム',Athens:'アテネ',Amsterdam:'アムステルダム',Stockholm:'ストックホルム',Zurich:'チューリッヒ',Brussels:'ブリュッセル',Lisbon:'リスボン',Dublin:'ダブリン',Prague:'プラハ',Warsaw:'ワルシャワ',Helsinki:'ヘルシンキ',Bangui:'バンギ',Accra:'アクラ',Casablanca:'カサブランカ',Perth:'パース',Melbourne:'メルボルン',Brisbane:'ブリスベン',Adelaide:'アデレード',Auckland:'オークランド',Fiji:'フィジー',UTC:'協定世界時'};
+const JA={Calcutta:'コルカタ',Kolkata:'コルカタ',Tokyo:'東京',Seoul:'ソウル',Shanghai:'上海',Hong_Kong:'香港',Taipei:'台北',Singapore:'シンガポール',Bangkok:'バンコク',Kolkata:'コルカタ',Calcutta:'コルカタ',Dubai:'ドバイ',Moscow:'モスクワ',London:'ロンドン',Paris:'パリ',Berlin:'ベルリン',Rome:'ローマ',Madrid:'マドリード',Cairo:'カイロ',Johannesburg:'ヨハネスブルグ',New_York:'ニューヨーク',Chicago:'オースティン',Denver:'デンバー',Phoenix:'フェニックス',Los_Angeles:'サンフランシスコ',Karachi:'イスラマバード',Honolulu:'ホノルル',Anchorage:'アンカレッジ',Sao_Paulo:'サンパウロ',Sydney:'シドニー',Auckland:'オークランド',Toronto:'トロント',Mexico_City:'メキシコシティ',Istanbul:'イスタンブール',Jakarta:'ジャカルタ',Manila:'マニラ',Karachi:'カラチ',Tehran:'テヘラン',Lagos:'ラゴス',Nairobi:'ナイロビ',Vancouver:'バンクーバー',Delhi:'デリー',Mumbai:'ムンバイ',Ho_Chi_Minh:'ホーチミン',Kuala_Lumpur:'クアラルンプール',Riyadh:'リヤド',Doha:'ドーハ',Jerusalem:'エルサレム',Athens:'アテネ',Amsterdam:'アムステルダム',Stockholm:'ストックホルム',Zurich:'チューリッヒ',Brussels:'ブリュッセル',Lisbon:'リスボン',Dublin:'ダブリン',Prague:'プラハ',Warsaw:'ワルシャワ',Helsinki:'ヘルシンキ',Bangui:'バンギ',Accra:'アクラ',Casablanca:'カサブランカ',Perth:'パース',Melbourne:'メルボルン',Brisbane:'ブリスベン',Adelaide:'アデレード',Auckland:'オークランド',Fiji:'フィジー',UTC:'協定世界時'};
 const COUNTRY={ 'Asia/Kolkata':['インド','India','インド標準時','ニューデリー','ムンバイ'], 'Asia/Calcutta':['インド','India','インド標準時','ニューデリー','ムンバイ'], 'Asia/Singapore':['シンガポール','Singapore'], 'Asia/Tokyo':['日本','Japan'], 'Asia/Seoul':['韓国','大韓民国','South Korea'], 'Asia/Shanghai':['中国','China'], 'Asia/Hong_Kong':['香港','Hong Kong'], 'Asia/Taipei':['台湾','Taiwan'], 'Asia/Bangkok':['タイ','Thailand'], 'Asia/Jakarta':['インドネシア','Indonesia'], 'Asia/Manila':['フィリピン','Philippines'], 'Asia/Kuala_Lumpur':['マレーシア','Malaysia'], 'Asia/Dubai':['アラブ首長国連邦','UAE','ドバイ'], 'Asia/Karachi':['パキスタン','Pakistan'], 'Asia/Dhaka':['バングラデシュ','Bangladesh'], 'Asia/Kathmandu':['ネパール','Nepal'], 'Asia/Colombo':['スリランカ','Sri Lanka'], 'Asia/Ho_Chi_Minh':['ベトナム','Vietnam'], 'Asia/Riyadh':['サウジアラビア','Saudi Arabia'], 'Asia/Jerusalem':['イスラエル','Israel'], 'Europe/London':['イギリス','英国','UK','United Kingdom'], 'Europe/Paris':['フランス','France'], 'Europe/Berlin':['ドイツ','Germany'], 'Europe/Rome':['イタリア','Italy'], 'Europe/Madrid':['スペイン','Spain'], 'Europe/Amsterdam':['オランダ','Netherlands'], 'Europe/Moscow':['ロシア','Russia'], 'Europe/Istanbul':['トルコ','Türkiye','Turkey'], 'Europe/Dublin':['アイルランド','Ireland'], 'Europe/Zurich':['スイス','Switzerland'], 'Europe/Stockholm':['スウェーデン','Sweden'], 'Europe/Athens':['ギリシャ','Greece'], 'Europe/Lisbon':['ポルトガル','Portugal'], 'America/New_York':['アメリカ','米国','USA','United States','ニューヨーク'], 'America/Los_Angeles':['アメリカ','米国','USA','United States','ロサンゼルス'], 'America/Chicago':['アメリカ','米国','USA','United States','シカゴ'], 'America/Toronto':['カナダ','Canada'], 'America/Vancouver':['カナダ','Canada','バンクーバー'], 'America/Mexico_City':['メキシコ','Mexico'], 'America/Sao_Paulo':['ブラジル','Brazil'], 'Australia/Sydney':['オーストラリア','豪州','Australia'], 'Australia/Perth':['オーストラリア','豪州','Australia'], 'Pacific/Auckland':['ニュージーランド','New Zealand'], 'Africa/Cairo':['エジプト','Egypt'], 'Africa/Johannesburg':['南アフリカ','South Africa'], 'Africa/Lagos':['ナイジェリア','Nigeria'], 'Africa/Nairobi':['ケニア','Kenya'] };
 const cityOf=id=>id.split('/').pop();
 const nameOf=id=>JA[cityOf(id)]||cityOf(id).replace(/_/g,' ');
@@ -239,10 +239,14 @@ function read(id,d){
 
 /* ---------- 状態 ---------- */
 const indiaZone=ALL.includes('Asia/Kolkata')?'Asia/Kolkata':ALL.includes('Asia/Calcutta')?'Asia/Calcutta':null;
+// 指定された都市セットへ一度だけ移行し、その後のユーザー編集は保持する
+const requestedZones=['America/New_York','America/Chicago','America/Denver','America/Phoenix','America/Los_Angeles','Asia/Taipei','Asia/Singapore','Asia/Shanghai',indiaZone,'Asia/Karachi','Europe/Berlin','Europe/Amsterdam'].filter(Boolean);
 let zones=(LS.get('wc-zones')||[]).filter(z=>ALL.includes(z));
-if(!zones.length)zones=[LOCAL,'Asia/Tokyo','America/New_York','Europe/London'].filter((z,i,a)=>a.indexOf(z)===i);
-// 既存ユーザーの保存済みリストにもインド・シンガポールを追加（重複は避ける）
-[indiaZone,'Asia/Singapore'].filter(Boolean).forEach(id=>{if(ALL.includes(id)&&!zones.includes(id))zones.push(id)});
+if(LS.get('wc-city-set-v1')!==true){
+  zones=requestedZones.filter((z,i,a)=>ALL.includes(z)&&a.indexOf(z)===i);
+  LS.set('wc-city-set-v1',true);
+}
+if(!zones.length)zones=requestedZones.filter(z=>ALL.includes(z));
 let selected=LS.get('wc-sel');if(!zones.includes(selected))selected=zones[0];
 let base=LS.get('wc-base');if(!ALL.includes(base))base=ALL.includes('Asia/Tokyo')?'Asia/Tokyo':LOCAL;
 let inst=LS.get("wc-instant");if(!Number.isFinite(inst))inst=null; /* null=リアルタイム / 数値=指定した瞬間(ms) */
@@ -472,24 +476,24 @@ function centerWheel(el,value,force=false){
   wheelValues[key]=value;
   const item=el.children[0].children[n*2+value];
   if(item){
-    const delta=item.getBoundingClientRect().top+item.offsetHeight/2-(el.getBoundingClientRect().top+el.clientHeight/2);
-    el.scrollTo({top:el.scrollTop+delta,behavior:force?'auto':'smooth'});
+    const delta=item.getBoundingClientRect().left+item.offsetWidth/2-(el.getBoundingClientRect().left+el.clientWidth/2);
+    el.scrollTo({left:el.scrollLeft+delta,behavior:force?'auto':'smooth'});
   }
   requestAnimationFrame(()=>{
-    const center=el.getBoundingClientRect().top+el.clientHeight/2;
+    const center=el.getBoundingClientRect().left+el.clientWidth/2;
     let nearest=null,dist=Infinity;
     el.querySelectorAll('.wheel-item').forEach(node=>{
-      const d=Math.abs(node.getBoundingClientRect().top+node.offsetHeight/2-center);
+      const d=Math.abs(node.getBoundingClientRect().left+node.offsetWidth/2-center);
       if(d<dist){dist=d;nearest=node}
     });
     el.querySelectorAll('.wheel-item').forEach(node=>node.classList.toggle('cur',node===nearest));
   });
 }
 function syncWheelSelection(el){
-  const center=el.getBoundingClientRect().top+el.clientHeight/2;
+  const center=el.getBoundingClientRect().left+el.clientWidth/2;
   let nearest=null,dist=Infinity;
   el.querySelectorAll('.wheel-item').forEach(item=>{
-    const d=Math.abs(item.getBoundingClientRect().top+item.offsetHeight/2-center);
+    const d=Math.abs(item.getBoundingClientRect().left+item.offsetWidth/2-center);
     if(d<dist){dist=d;nearest=item}
   });
   if(!nearest)return;
@@ -511,10 +515,10 @@ function syncWheelSelection(el){
     wheelScrollTimers.set(el,setTimeout(()=>syncWheelSelection(el),90));
   },{passive:true});
   el.addEventListener('keydown',e=>{
-    if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;
+    if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
     e.preventDefault();const n=el===wh?24:60;
     const current=Number(el.querySelector('.wheel-item.cur')?.dataset.value||0);
-    const next=(current+(e.key==='ArrowUp'?-1:1)+n)%n;
+    const next=(current+(e.key==='ArrowLeft'?-1:1)+n)%n;
     setFixed(el===wh?{h:next}:{mi:next});
   });
 });
