@@ -67,7 +67,7 @@ h1{margin:0;font-size:28px;line-height:36px;font-weight:500;letter-spacing:0}
 .opt.on{background:var(--container-hi)}
 .empty{padding:28px 16px;text-align:center;color:var(--on-var);font-size:14px}
 #list{position:relative;display:flex;flex-direction:column;gap:12px;padding-top:4px}
-.card{position:relative;background:var(--container);border:1px solid transparent;border-radius:28px;padding:20px 20px 16px;
+.card{position:relative;background:var(--container);border:1px solid transparent;border-radius:26px;padding:18px 18px 15px;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;
   transition:transform .5s cubic-bezier(.2,.9,.25,1.05),box-shadow .25s,opacity .25s,border-color .25s,background .25s;cursor:grab}
 .card.sel{border-color:var(--outline);background:var(--container-hi)}
@@ -83,7 +83,7 @@ h1{margin:0;font-size:28px;line-height:36px;font-weight:500;letter-spacing:0}
 .rm{width:32px;height:32px;border-radius:16px;display:grid;place-items:center;color:var(--on-var);margin:0 -6px 0 0}
 .rm:hover{background:var(--container-hi);color:var(--on)}
 .rm svg{width:20px;height:20px}
-.time{margin:10px 0 6px;font-weight:300;font-size:clamp(52px,17vw,76px);line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.time{margin:9px 0 7px;font-weight:300;font-size:clamp(48px,15vw,68px);line-height:1;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
 .time .ss{color:var(--on-var)}
 .bot{display:flex;align-items:center;gap:8px;color:var(--on-var);font-size:14px}
 .bot .date{flex:1;color:var(--on);font-weight:400}
@@ -92,7 +92,8 @@ h1{margin:0;font-size:28px;line-height:36px;font-weight:500;letter-spacing:0}
 .hint{margin:16px 4px 0;font-size:12px;color:var(--on-var);text-align:center}
 .none{padding:48px 16px;text-align:center;color:var(--on-var)}
 /* 時刻指定 */
-.tp{position:relative;z-index:15;background:var(--container);border:1px solid var(--outline);border-radius:28px;padding:14px 14px 14px;margin:4px 0 16px;transition:border-color .25s}
+.tp{position:fixed;z-index:45;left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100vw - 24px));max-height:min(76vh,680px);overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--outline);border-radius:28px;padding:14px;margin:0;box-shadow:var(--shadow);opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,18px) scale(.98);transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .24s,visibility .24s}
+.tp.open{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1)}
 .tp.fixed{border-color:var(--primary)}
 .tp-top{display:flex;align-items:center;gap:8px}
 .tp-top .pd-wrap{flex:1;min-width:0;position:static}
@@ -105,14 +106,33 @@ h1{margin:0;font-size:28px;line-height:36px;font-weight:500;letter-spacing:0}
 .dstep .icon-btn{width:44px;height:44px}
 .dlbl{text-align:center;font-size:16px;font-weight:500;line-height:22px}
 .dlbl small{display:block;font-size:12px;line-height:16px;font-weight:400;color:var(--on-var)}
-.wheels{position:relative;display:flex;justify-content:center;align-items:center;gap:2px;height:132px;margin-top:2px}
-.wheels::before{content:"";position:absolute;left:50%;top:44px;width:min(260px,86%);height:44px;transform:translateX(-50%);border-radius:22px;background:var(--container-hi);border:1px solid var(--outline)}
-.wheel{position:relative;width:104px;height:132px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;padding:44px 0;
-  -webkit-mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent)}
-.wheel::-webkit-scrollbar{display:none}
-.wheel div{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-size:28px;font-weight:300;font-variant-numeric:tabular-nums;color:var(--on-var);cursor:pointer;transition:color .15s}
-.wheel div.cur{color:var(--on);font-weight:500}
-.colon{position:relative;font-size:28px;font-weight:300;line-height:1;padding-bottom:3px}
+.time-chooser{display:grid;gap:10px;margin-top:14px}
+.time-row{display:flex;align-items:center;gap:10px;min-width:0}
+.time-label{flex:none;width:22px;font-size:12px;color:var(--on-var);text-align:center}
+.time-strip{display:flex;gap:7px;overflow-x:auto;min-width:0;flex:1;padding:5px 2px 9px;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
+.time-strip::-webkit-scrollbar{display:none}
+.time-strip button{flex:none;min-width:46px;height:42px;padding:0 13px;border-radius:21px;background:var(--container);border:1px solid var(--outline);color:var(--on-var);font-size:15px;font-variant-numeric:tabular-nums;scroll-snap-align:center;transition:background .16s,color .16s,border-color .16s}
+.time-strip button.cur{background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-weight:600}
+.time-toggle{position:fixed;z-index:50;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(520px,calc(100vw - 28px));height:54px;border-radius:28px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:600;box-shadow:0 8px 26px rgba(0,0,0,.35);padding:0 20px}
+.time-toggle .toggle-mark{font-size:20px;line-height:1}
+.time-toggle .toggle-chevron{font-size:19px;transition:transform .25s}
+.time-toggle[aria-expanded="true"] .toggle-chevron{transform:rotate(180deg)}
+body.time-open .time-toggle{background:var(--container-hi);color:var(--on);border:1px solid var(--outline)}
+@media(max-width:420px){
+ .wrap{padding-left:12px;padding-right:12px;padding-bottom:100px}
+ header{padding-top:12px}
+ h1{font-size:25px}
+ .card{padding:16px 15px 14px;border-radius:23px}
+ .ttl h2{font-size:20px}
+ .time{font-size:clamp(46px,14vw,60px)}
+ .chip{height:30px;padding:0 9px;font-size:12px}
+ .tp{width:calc(100vw - 16px);bottom:calc(76px + env(safe-area-inset-bottom,0px));padding:12px}
+ .tp .pd{padding-left:14px}
+ .live{padding:0 12px;font-size:12px}
+ .pre{height:36px;min-width:54px}
+ .time-toggle{height:52px}
+}
+@media(prefers-reduced-motion:reduce){.tp,.time-toggle,.time-strip button{transition:none!important}}
 .presets{display:flex;gap:8px;overflow-x:auto;margin:10px -4px 0;padding:2px 4px;scrollbar-width:none}
 .presets::-webkit-scrollbar{display:none}
 .pre{flex:none;height:38px;min-width:58px;padding:0 14px;border-radius:19px;border:1px solid var(--outline);font-size:14px;font-variant-numeric:tabular-nums;transition:background .15s,color .15s}
@@ -159,15 +179,15 @@ h1{margin:0;font-size:28px;line-height:36px;font-weight:500;letter-spacing:0}
       <div class="dlbl"><span id="dl"></span><small id="dls"></small></div>
       <button class="icon-btn" id="dnext" aria-label="次の日"><svg viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
     </div>
-    <div class="wheels">
-      <div class="wheel" id="wh" aria-label="時"></div>
-      <span class="colon">:</span>
-      <div class="wheel" id="wm" aria-label="分"></div>
+    <div class="time-chooser">
+      <div class="time-row"><span class="time-label">時</span><div class="time-strip" id="wh" aria-label="時を選択"></div></div>
+      <div class="time-row"><span class="time-label">分</span><div class="time-strip" id="wm" aria-label="分を選択"></div></div>
     </div>
     <div class="presets" id="presets"></div>
   </section>
   <main id="list"></main>
   <p class="hint">カードを長押ししてドラッグすると並べ替えできます</p>
+  <button class="time-toggle" id="timeToggle" aria-expanded="false" aria-controls="tp"><span class="toggle-mark">◷</span><span id="toggleLabel">時刻を指定して比較</span><span class="toggle-chevron">⌃</span></button>
 </div>
 <script>
 (function(){
@@ -212,9 +232,9 @@ let zones=(LS.get('wc-zones')||[]).filter(z=>ALL.includes(z));
 if(!zones.length)zones=[LOCAL,'Asia/Tokyo','America/New_York','Europe/London'].filter((z,i,a)=>a.indexOf(z)===i);
 let selected=LS.get('wc-sel');if(!zones.includes(selected))selected=zones[0];
 let base=LS.get('wc-base');if(!ALL.includes(base))base=ALL.includes('Asia/Tokyo')?'Asia/Tokyo':LOCAL;
-let inst=null; /* null=リアルタイム / 数値=指定した瞬間(ms) */
+let inst=LS.get("wc-instant");if(!Number.isFinite(inst))inst=null; /* null=リアルタイム / 数値=指定した瞬間(ms) */
 const getNow=()=>inst==null?new Date():new Date(inst);
-const save=()=>{LS.set('wc-zones',zones);LS.set('wc-sel',selected)};
+const save=()=>{LS.set('wc-zones',zones);LS.set('wc-sel',selected);LS.set('wc-base',base);LS.set('wc-instant',inst)};
 const list=$('#list');
 
 /* ---------- カード ---------- */
@@ -394,12 +414,12 @@ function picker(c){
 }
 picker({btn:'#pd',panel:'#panel',opts:'#opts',q:'#q',isOn:id=>zones.includes(id),onPick:addZone});
 picker({btn:'#pd2',panel:'#panel2',opts:'#opts2',q:'#q2',center:true,isOn:id=>id===base,onPick:id=>{
-  base=id;LS.set('wc-base',base);refresh(); /* 指定中なら「瞬間」はそのまま、基準の壁時計だけ切り替わる */
+  base=id;save();refresh(); /* 指定中なら「瞬間」はそのまま、基準の壁時計だけ切り替わる */
 }});
 
 /* ---------- 時刻指定 ---------- */
-const ROW=44,WD='日月火水木金土';
-const tp=$('#tp'),wh=$('#wh'),wm=$('#wm'),liveBtn=$('#live'),presets=$('#presets');
+const WD='日月火水木金土';
+const tp=$('#tp'),wh=$('#wh'),wm=$('#wm'),liveBtn=$('#live'),presets=$('#presets'),timeToggle=$('#timeToggle');
 function wall(id,d){
   const ps=F(id).t.formatToParts(d);
   return{y:+part(ps,'year'),mo:+part(ps,'month'),d:+part(ps,'day'),h:+part(ps,'hour')%24,mi:+part(ps,'minute'),s:+part(ps,'second')};
@@ -414,38 +434,57 @@ function setFixed(o){
   const w=wall(base,getNow());
   const day=new Date(Date.UTC(w.y,w.mo-1,w.d+(o.dd||0)));
   inst=toInstant(base,day.getUTCFullYear(),day.getUTCMonth()+1,day.getUTCDate(),o.h==null?w.h:o.h,o.mi==null?w.mi:o.mi);
+  LS.set("wc-instant",inst);
   refresh();
 }
-function buildWheel(el,n){
+function buildStrip(el,n,key){
   const f=document.createDocumentFragment();
-  for(let i=0;i<n;i++){const d=document.createElement('div');d.textContent=String(i).padStart(2,'0');d.dataset.i=i;f.appendChild(d)}
+  for(let i=0;i<n;i++){
+    const b=document.createElement('button');
+    b.type='button';b.textContent=String(i).padStart(2,'0');b.dataset.value=i;
+    b.setAttribute('aria-label',key==='h'?i+'時':i+'分');
+    f.appendChild(b);
+  }
   el.appendChild(f);
-  el._cur=null;
+  el.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const value=Number(b.dataset.value);
+    setFixed(key==='h'?{h:value}:{mi:value});
+  });
 }
-buildWheel(wh,24);buildWheel(wm,60);
-function wheelInput(el,n,key){
-  el.addEventListener('scroll',()=>{
-    const i=Math.max(0,Math.min(n-1,Math.round(el.scrollTop/ROW)));
-    if(i===wall(base,getNow())[key])return;
-    setFixed(key==='h'?{h:i}:{mi:i});
-  },{passive:true});
-  el.addEventListener('click',e=>{const d=e.target.closest('div');if(d)el.scrollTo({top:d.dataset.i*ROW,behavior:'smooth'})});
-}
-wheelInput(wh,24,'h');wheelInput(wm,60,'mi');
+buildStrip(wh,24,'h');buildStrip(wm,60,'mi');
 function setWheel(el,i){
-  if(Math.round(el.scrollTop/ROW)!==i)el.scrollTo({top:i*ROW});
-  if(el._cur!==i){
-    if(el._cur!=null)el.children[el._cur].classList.remove('cur');
-    el.children[i].classList.add('cur');el._cur=i;
+  el.querySelectorAll('button').forEach((b,n)=>b.classList.toggle('cur',n===i));
+  const current=el.children[i];
+  if(current){
+    const left=current.offsetLeft-(el.clientWidth-current.offsetWidth)/2;
+    el.scrollTo({left,behavior:'smooth'});
   }
 }
+timeToggle.addEventListener('click',()=>{
+  const open=!tp.classList.contains('open');
+  tp.classList.toggle('open',open);
+  timeToggle.setAttribute('aria-expanded',String(open));
+  document.body.classList.toggle('time-open',open);
+  $('#toggleLabel').textContent=open?'時刻比較を閉じる':'時刻を指定して比較';
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tp.classList.contains('open')){
+  tp.classList.remove('open');timeToggle.setAttribute('aria-expanded','false');
+  document.body.classList.remove('time-open');$('#toggleLabel').textContent='時刻を指定して比較';
+}});
+document.addEventListener('pointerdown',e=>{
+  if(tp.classList.contains('open')&&!tp.contains(e.target)&&!timeToggle.contains(e.target)){
+    tp.classList.remove('open');timeToggle.setAttribute('aria-expanded','false');
+    document.body.classList.remove('time-open');$('#toggleLabel').textContent='時刻を指定して比較';
+  }
+});
 [6,9,12,15,18,21].forEach(h=>{
   const b=document.createElement('button');b.className='pre';b.textContent=h+':00';b.dataset.h=h;presets.appendChild(b);
 });
 presets.addEventListener('click',e=>{const b=e.target.closest('.pre');if(b)setFixed({h:+b.dataset.h,mi:0})});
 $('#dprev').addEventListener('click',()=>setFixed({dd:-1}));
 $('#dnext').addEventListener('click',()=>setFixed({dd:1}));
-liveBtn.addEventListener('click',()=>{inst=null;refresh()});
+liveBtn.addEventListener('click',()=>{inst=null;LS.set("wc-instant",null);refresh()});
 function setText(el,t){if(el.textContent!==t)el.textContent=t}
 function syncTP(d){
   const w=wall(base,d),fixed=inst!=null;
@@ -470,7 +509,7 @@ $('#theme').addEventListener('click',()=>{
 });
 
 render();tick();
-requestAnimationFrame(()=>{wh._cur=null;wm._cur=null;refresh()});
+requestAnimationFrame(()=>{refresh()});
 })();
 </script>
 <script>
