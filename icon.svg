@@ -1,0 +1,82 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 192 192"
+     width="192"
+     height="192">
+
+  <defs>
+    <linearGradient id="clockGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2995ff"/>
+      <stop offset="100%" stop-color="#0864ed"/>
+    </linearGradient>
+
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <clipPath id="rounded">
+      <rect width="192" height="192" rx="36"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#rounded)">
+
+    <!-- Background -->
+    <rect width="192" height="192" fill="#000"/>
+
+    <!-- Globe -->
+    <g fill="none"
+       stroke="#fff"
+       stroke-width="7"
+       stroke-linecap="round"
+       stroke-linejoin="round">
+
+      <!-- Outer globe -->
+      <circle cx="96" cy="96" r="62.5"/>
+
+      <!-- Longitude -->
+      <ellipse cx="96" cy="96" rx="29" ry="62"/>
+
+      <!-- Center meridian -->
+      <path d="M96 34 V158"/>
+
+      <!-- Latitude -->
+      <path d="M35 96 H157"/>
+
+      <!-- Upper latitude -->
+      <path d="M43 64 Q96 80 149 64"/>
+
+      <!-- Lower latitude -->
+      <path d="M43 128 Q96 112 149 128"/>
+
+    </g>
+
+    <!-- Clock shadow -->
+    <circle cx="140" cy="140"
+            r="37"
+            fill="#006cff"
+            opacity="0.35"
+            filter="url(#glow)"/>
+
+    <!-- Clock -->
+    <g fill="none"
+       stroke="url(#clockGradient)"
+       stroke-width="7"
+       stroke-linecap="round"
+       stroke-linejoin="round">
+
+      <circle cx="140" cy="140" r="35"/>
+
+      <!-- Clock hands -->
+      <path d="M140 119 V140 L155 151"
+            stroke="#fff"
+            stroke-width="6"/>
+
+    </g>
+
+  </g>
+</svg>
