@@ -1,17 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="globe" x1="88" y1="72" x2="424" y2="440" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#60A5FA"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+    <clipPath id="disc"><circle cx="256" cy="256" r="158"/></clipPath>
+  </defs>
   <rect width="512" height="512" rx="112" fill="#05070D"/>
-  <g fill="none" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round">
-    <circle cx="224" cy="235" r="139"/>
-    <ellipse cx="224" cy="235" rx="58" ry="139"/>
-    <path d="M91 190 Q224 230 357 190"/>
-    <path d="M91 280 Q224 240 357 280"/>
+  <circle cx="256" cy="256" r="174" fill="url(#globe)"/>
+  <g clip-path="url(#disc)" fill="none" stroke="#EAF3FF" stroke-width="10" stroke-linecap="round" opacity=".94">
+    <ellipse cx="256" cy="256" rx="70" ry="158"/>
+    <path d="M98 207 Q256 258 414 207"/>
+    <path d="M98 305 Q256 254 414 305"/>
   </g>
-  <circle cx="352" cy="354" r="91" fill="#05070D"/>
-  <circle cx="352" cy="354" r="75" fill="#3B82F6"/>
-  <circle cx="352" cy="354" r="57" fill="none" stroke="#FFFFFF" stroke-width="7"/>
-  <g stroke="#FFFFFF" stroke-width="9" stroke-linecap="round">
-    <path d="M352 354 V316"/>
-    <path d="M352 354 L382 370"/>
+  <circle cx="256" cy="256" r="174" fill="none" stroke="#FFFFFF" stroke-width="12"/>
+  <g stroke="#05070D" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 256 V159"/>
+    <path d="M256 256 L333 300"/>
   </g>
-  <circle cx="352" cy="354" r="7" fill="#FFFFFF"/>
+  <circle cx="256" cy="256" r="15" fill="#FFFFFF"/>
 </svg>
