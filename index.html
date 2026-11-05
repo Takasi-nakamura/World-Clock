@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="世界時計">
-<link rel="manifest" href="./manifest.webmanifest?v=15">
-<link rel="icon" href="./icon.svg?v=15" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest?v=16">
+<link rel="icon" href="./icon.svg?v=16" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon.svg?v=12">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -142,110 +142,6 @@ body.time-open .time-toggle{background:var(--container-hi);color:var(--on);borde
 .pre{flex:none;height:38px;min-width:58px;padding:0 14px;border-radius:19px;border:1px solid var(--outline);font-size:14px;font-variant-numeric:tabular-nums;transition:background .15s,color .15s}
 .pre:hover{background:var(--container-hi)}
 .pre.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
-/* ---------- UI refresh v13 ---------- */
-:root{
-  --bg:#07111f;--surface:#0d1b2c;--container:#13243a;--container-hi:#1c3551;
-  --on:#f2f7ff;--on-var:#9db1c9;--outline:rgba(151,184,222,.2);
-  --primary:#8bd8ff;--on-primary:#061522;
-  --shadow:0 24px 70px rgba(0,0,0,.42);
-  --surface-low:#0d1b2c;--surface-high:#142840;--surface-highest:#1c3551;
-  --radius-card:26px;color-scheme:dark;
-}
-@media(prefers-color-scheme:light){
- :root:not([data-theme="dark"]){
-  --bg:#f3f7fc;--surface:#ffffff;--container:#eaf1f8;--container-hi:#dce8f4;
-  --on:#14243a;--on-var:#657b95;--outline:rgba(57,88,125,.18);
-  --primary:#176ca8;--on-primary:#fff;--shadow:0 20px 55px rgba(35,66,102,.12);
-  --surface-low:#fff;--surface-high:#edf5fc;--surface-highest:#e2edf7;color-scheme:light;
- }
-}
-:root[data-theme="light"]{
- --bg:#f3f7fc;--surface:#fff;--container:#eaf1f8;--container-hi:#dce8f4;
- --on:#14243a;--on-var:#657b95;--outline:rgba(57,88,125,.18);
- --primary:#176ca8;--on-primary:#fff;--shadow:0 20px 55px rgba(35,66,102,.12);
- --surface-low:#fff;--surface-high:#edf5fc;--surface-highest:#e2edf7;color-scheme:light;
-}
-:root[data-theme="dark"]{--surface-low:#0d1b2c;--surface-high:#142840;--surface-highest:#1c3551;color-scheme:dark}
-body{
- background:
-  radial-gradient(ellipse at 12% -12%,rgba(37,126,184,.2),transparent 38rem),
-  radial-gradient(ellipse at 100% 42%,rgba(39,94,151,.12),transparent 34rem),
-  var(--bg);
-}
-.wrap{max-width:760px;padding:0 22px 112px}
-header{
- background:color-mix(in srgb,var(--bg) 84%,transparent);
- -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
- padding:18px 0 16px;
-}
-.bar{margin-bottom:18px}
-h1{font-size:27px;line-height:32px;font-weight:700;letter-spacing:.01em}
-.bar h1::after{
- content:"世界の時刻を、ひと目で。";display:block;margin-top:3px;
- color:var(--on-var);font-size:11px;line-height:16px;font-weight:400;letter-spacing:.12em;
-}
-.icon-btn{border:1px solid var(--outline);background:var(--surface);box-shadow:0 5px 18px rgba(0,0,0,.08)}
-.icon-btn:hover{background:var(--container-hi)}
-.pd{background:linear-gradient(110deg,var(--surface-high),var(--surface));border-color:var(--outline);border-radius:20px;min-height:68px}
-.pd:hover{background:var(--container-hi)}
-.panel{background:var(--surface);border-color:var(--outline);border-radius:22px;backdrop-filter:blur(20px)}
-.search{border-radius:15px;background:var(--container)}
-.opt{border-radius:14px}
-#list{gap:14px;padding-top:8px}
-.card{
- background:linear-gradient(120deg,color-mix(in srgb,var(--surface-low) 94%,var(--primary) 6%),var(--surface-low));
- border:1px solid var(--outline);border-radius:26px;padding:23px 26px 20px;
- box-shadow:0 8px 26px rgba(0,0,0,.09);
-}
-.card.sel{
- border-color:color-mix(in srgb,var(--primary) 70%,transparent);
- background:linear-gradient(115deg,color-mix(in srgb,var(--surface-high) 90%,var(--primary) 10%),var(--surface-high));
- box-shadow:0 12px 34px color-mix(in srgb,var(--primary) 10%,transparent);
-}
-@media(hover:hover){.card:not(.dragging):hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.15)}}
-.ttl h2{font-size:23px;font-weight:650;letter-spacing:.01em}
-.ttl p{font-size:11px;letter-spacing:.02em}
-.chip{height:30px;border-radius:12px;background:color-mix(in srgb,var(--container) 70%,transparent);border-color:var(--outline);font-size:12px}
-.rm{width:36px;height:36px;border-radius:12px;margin-top:-3px}
-.rm:hover{background:var(--container-hi)}
-.time{margin:14px 0 11px;font-size:clamp(52px,9vw,72px);font-weight:400;letter-spacing:-2px}
-.time .ss{color:var(--on-var);opacity:.75}
-.bot{font-size:13px}
-.bot .date{font-weight:500}
-.rel{background:var(--container);border-radius:9px;padding:4px 9px}
-.hint{margin:18px 4px 0;letter-spacing:.02em}
-.tp{
- width:min(720px,calc(100vw - 32px));background:var(--surface);
- border-color:var(--outline);border-radius:26px;
-}
-.tp .pd{background:var(--container);border-radius:16px}
-.live{border-radius:14px}
-.wheel{border-radius:16px;background:var(--container);border-color:var(--outline)}
-.wheel::after{border-radius:10px;border-color:color-mix(in srgb,var(--primary) 55%,var(--outline))}
-.pre{border-radius:12px;background:var(--container);border-color:var(--outline)}
-.pre.on{background:var(--primary);color:var(--on-primary)}
-.time-toggle{
- background:linear-gradient(110deg,#8bd8ff,#67b8ed);color:#061522;
- border-radius:18px;box-shadow:0 12px 32px rgba(26,125,184,.28);
- font-weight:700;letter-spacing:.01em;
-}
-body.time-open .time-toggle{background:var(--surface);color:var(--on);border-color:var(--outline)}
-button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 75%,transparent);outline-offset:3px}
-@media(max-width:600px){
- .wrap{padding-left:14px;padding-right:14px;padding-bottom:104px}
- header{padding-top:12px}
- h1{font-size:25px}
- .card{padding:18px 17px 16px;border-radius:22px}
- .ttl h2{font-size:20px}
- .time{font-size:clamp(46px,13vw,60px);letter-spacing:-1.4px}
- .tp{width:calc(100vw - 16px);bottom:calc(76px + env(safe-area-inset-bottom,0px));padding:13px}
- .tp .pd{padding-left:12px}
- .live{padding:0 11px;font-size:12px}
- .time-toggle{height:54px}
-}
-@media(prefers-reduced-motion:reduce){
- *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-}
 </style>
 </head>
 <body>
@@ -740,7 +636,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=15", {
+      const registration = await navigator.serviceWorker.register("./sw.js?v=16", {
         scope: "./",
         updateViaCache: "none"
       });
