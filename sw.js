@@ -1,9 +1,9 @@
-const CACHE_NAME = "world-clock-pwa-v13";
+const CACHE_NAME = "world-clock-pwa-v14";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./manifest.webmanifest?v=13",
-  "./icon.svg?v=13"
+  "./manifest.webmanifest?v=14",
+  "./icon.svg?v=14"
 ];
 
 self.addEventListener("install", (event) => {
