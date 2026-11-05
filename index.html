@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="世界時計">
-<link rel="manifest" href="./manifest.webmanifest?v=13">
-<link rel="icon" href="./icon.svg?v=13" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest?v=14">
+<link rel="icon" href="./icon.svg?v=14" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon.svg?v=12">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -572,9 +572,32 @@ function wall(id,d){
   return{y:+part(ps,'year'),mo:+part(ps,'month'),d:+part(ps,'day'),h:+part(ps,'hour')%24,mi:+part(ps,'minute'),s:+part(ps,'second')};
 }
 /* あるタイムゾーンの「壁時計の時刻」から正しい瞬間(ms)を求める(夏時間対応) */
+function offsetAt(id,d){
+  const value=part(F(id).o.formatToParts(d),'timeZoneName').replace(/^GMT/,'');
+  if(!value)return 0;
+  const m=value.match(/^([+-])(\\d{1,2})(?::?(\\d{2}))?$/);
+  return m?(m[1]==='-'?-1:1)*(+m[2]*60+(+m[3]||0))*60000:0;
+}
+/* DSTの通常時刻・重複時刻・存在しない時刻を判定して瞬間へ変換 */
 function toInstant(id,y,mo,d,h,mi){
-  const tgt=Date.UTC(y,mo-1,d,h,mi);let t=tgt;
-  for(let i=0;i<3;i++){const w=wall(id,new Date(t));t-=Date.UTC(w.y,w.mo-1,w.d,w.h,w.mi,w.s)-tgt}
+  const target=Date.UTC(y,mo-1,d,h,mi),offsets=new Set();
+  for(let hours=-36;hours<=36;hours+=3)offsets.add(offsetAt(id,new Date(target+hours*3600000)));
+  const candidates=[...offsets].map(off=>target-off).map(t=>{
+    const w=wall(id,new Date(t));
+    return{t,local:Date.UTC(w.y,w.mo-1,w.d,w.h,w.mi,w.s)};
+  });
+  // 秋の重複時間は先に現れる方を採用
+  const exact=candidates.filter(x=>x.local===target);
+  if(exact.length)return Math.min(...exact.map(x=>x.t));
+  // 春の欠落時間は同じ分を保って次に有効な時刻へ進める
+  const after=candidates.filter(x=>x.local>target).sort((a,b)=>a.local-b.local||a.t-b.t);
+  if(after.length)return after[0].t;
+  // Intlの実装差に備えた最終フォールバック
+  let t=target;
+  for(let i=0;i<4;i++){
+    const w=wall(id,new Date(t));
+    t-=Date.UTC(w.y,w.mo-1,w.d,w.h,w.mi,w.s)-target;
+  }
   return t;
 }
 function setFixed(o){
@@ -717,7 +740,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=13", {
+      const registration = await navigator.serviceWorker.register("./sw.js?v=14", {
         scope: "./",
         updateViaCache: "none"
       });
