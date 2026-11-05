@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="世界時計">
-<link rel="manifest" href="./manifest.webmanifest?v=17">
-<link rel="icon" href="./icon.svg?v=17" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest?v=18">
+<link rel="icon" href="./icon.svg?v=18" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon.svg?v=12">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -67,27 +67,27 @@ h1{margin:0;font-size:28px;line-height:36px;font-weight:500;letter-spacing:0}
 .opt.on{background:var(--container-hi)}
 .empty{padding:28px 16px;text-align:center;color:var(--on-var);font-size:14px}
 #list{position:relative;display:flex;flex-direction:column;gap:12px;padding-top:4px}
-.card{position:relative;background:var(--surface-low,var(--container));border:1px solid var(--outline);border-radius:var(--radius-card,28px);padding:20px 20px 17px;
+.card{position:relative;background:var(--card-bg,var(--surface-low,var(--container)));color:var(--card-fg,var(--on));border:1px solid var(--card-border,var(--outline));border-radius:var(--radius-card,28px);padding:20px 20px 17px;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;
   transition:transform .5s cubic-bezier(.2,.9,.25,1.05),box-shadow .25s,opacity .25s,border-color .25s,background .25s;cursor:grab}
-.card.sel{border-color:var(--primary);background:var(--surface-high,var(--container-hi))}
-.card.dragging{transition:box-shadow .25s,border-color .25s;z-index:10;box-shadow:var(--shadow);cursor:grabbing;border-color:var(--primary);background:var(--container-hi)}
+.card.sel{border-color:var(--card-border,var(--primary));background:var(--card-bg,var(--surface-high,var(--container-hi)))}
+.card.dragging{transition:box-shadow .25s,border-color .25s;z-index:10;box-shadow:var(--shadow);cursor:grabbing;border-color:var(--card-border,var(--primary));background:var(--card-bg,var(--container-hi))}
 .card.leaving{opacity:0;transform:scale(.9)}
 .card.enter{animation:in .5s cubic-bezier(.2,.9,.25,1.05)}
 @keyframes in{from{opacity:0;transform:scale(.9) translateY(-12px)}}
 .top{display:flex;align-items:flex-start;gap:8px}
 .ttl{flex:1;min-width:0}
 .ttl h2{margin:0;font-size:22px;line-height:28px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ttl p{margin:2px 0 0;font-size:12px;line-height:16px;color:var(--on-var);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--outline);font-size:13px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ttl p{margin:2px 0 0;font-size:12px;line-height:16px;color:var(--card-muted,var(--on-var));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--card-muted,var(--outline));font-size:13px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
 .rm{width:32px;height:32px;border-radius:16px;display:grid;place-items:center;color:var(--on-var);margin:0 -6px 0 0}
 .rm:hover{background:var(--container-hi);color:var(--on)}
 .rm svg{width:20px;height:20px}
 .time{margin:9px 0 7px;font-weight:300;font-size:clamp(48px,15vw,68px);line-height:1;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
-.time .ss{color:var(--on-var)}
-.bot{display:flex;align-items:center;gap:8px;color:var(--on-var);font-size:14px}
-.bot .date{flex:1;color:var(--on);font-weight:400}
-.rel{font-size:12px;padding:3px 10px;border-radius:12px;background:var(--bg);color:var(--on-var)}
+.time .ss{color:var(--card-muted,var(--on-var))}
+.bot{display:flex;align-items:center;gap:8px;color:var(--card-muted,var(--on-var));font-size:14px}
+.bot .date{flex:1;color:var(--card-fg,var(--on));font-weight:400}
+.rel{font-size:12px;padding:3px 10px;border-radius:12px;background:var(--card-rel-bg,var(--bg));color:var(--card-muted,var(--on-var))}
 .grip{opacity:.5}
 .hint{margin:16px 4px 0;font-size:12px;color:var(--on-var);text-align:center}
 .none{padding:48px 16px;text-align:center;color:var(--on-var)}
@@ -293,6 +293,19 @@ function makeCard(id){
 }
 function updateCard(el,now,lday){
   const id=el.dataset.id,r=read(id,now);
+  const localHour=wall(id,now).h;
+  const phase=localHour>=5&&localHour<11?'morning':localHour>=11&&localHour<17?'day':'night';
+  const light=root.dataset.theme==='light'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: light)').matches);
+  const palettes=light
+    ?{morning:['#F3E4CA','#302719','#76664E','#E8D7B9'],day:['#E3EDF4','#1D2B35','#607785','#D2E1EB'],night:['#ECEEF2','#202127','#666A75','#DDE0E7']}
+    :{morning:['#382A1D','#FFF8EF','#C9B49A','#4A3828'],day:['#263A49','#F3F8FC','#B4C6D2','#314B5C'],night:['#1C1C1F','#FFFFFF','#A9A9B1','#29292D']};
+  const [bg,fg,muted,relBg]=palettes[phase];
+  el.dataset.phase=phase;
+  el.style.setProperty('--card-bg',bg);
+  el.style.setProperty('--card-fg',fg);
+  el.style.setProperty('--card-muted',muted);
+  el.style.setProperty('--card-border',muted);
+  el.style.setProperty('--card-rel-bg',relBg);
   const q=s=>el.querySelector(s);
   if(q('.hm').textContent!==r.hm)q('.hm').textContent=r.hm;
   const ss=inst==null?r.ss:'';if(q('.ss').textContent!==ss)q('.ss').textContent=ss;
@@ -306,7 +319,6 @@ function updateCard(el,now,lday){
 function refresh(){
   const d=getNow(),lday=read(inst==null?LOCAL:base,d).day;
   list.querySelectorAll('.card').forEach(c=>updateCard(c,d,lday));
-  updateScene(d);
   syncTP(d);
 }
 function tick(){refresh();setTimeout(tick,1000-Date.now()%1000+4)}
@@ -613,22 +625,10 @@ function syncTP(d){
 
 /* ---------- 朝・昼・夜の背景 ---------- */
 const root=document.documentElement;
-function updateScene(d){
-  const hour=wall(selected||LOCAL,d).h;
-  const phase=hour>=5&&hour<11?'morning':hour>=11&&hour<17?'day':'night';
-  const light=root.dataset.theme==='light'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: light)').matches);
-  const colors=light
-    ?{morning:'#F3E4CA',day:'#E3EDF4',night:'#ECEEF2'}
-    :{morning:'#382A1D',day:'#263A49',night:'#000000'};
-  root.style.setProperty('--bg',colors[phase]);
-  document.body.dataset.phase=phase;
-  const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.content=colors[phase];
-}
 const th=LS.get('wc-theme');if(th)root.dataset.theme=th;
 $('#theme').addEventListener('click',()=>{
   const cur=root.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
-  const next=cur==='dark'?'light':'dark';root.dataset.theme=next;LS.set('wc-theme',next);updateScene(getNow());
+  const next=cur==='dark'?'light':'dark';root.dataset.theme=next;LS.set('wc-theme',next);
 });
 
 render();tick();
@@ -649,7 +649,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=17", {
+      const registration = await navigator.serviceWorker.register("./sw.js?v=18", {
         scope: "./",
         updateViaCache: "none"
       });
