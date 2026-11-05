@@ -482,13 +482,14 @@ h1 {
 }
 
 .rm:hover {
-  background: var(--container-hi);
-  color: var(--on);
+  background: #5e5e5e;
+  color: #ffffff;
 }
 
 .rm svg {
   width: 20px;
   height: 20px;
+  color: #ffffff;
 }
 
 .time {
