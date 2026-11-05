@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="世界時計">
-<link rel="manifest" href="./manifest.webmanifest?v=4">
-<link rel="icon" href="./icon.svg?v=4" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./icon.svg?v=4">
+<link rel="manifest" href="./manifest.webmanifest?v=5">
+<link rel="icon" href="./icon.svg?v=5" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg?v=5">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -109,9 +109,11 @@ h1{margin:0;font-size:28px;line-height:36px;font-weight:500;letter-spacing:0}
 .time-chooser{display:grid;gap:10px;margin-top:14px}
 .time-row{display:flex;align-items:center;gap:10px;min-width:0}
 .time-label{flex:none;width:22px;font-size:12px;color:var(--on-var);text-align:center}
-.time-strip{display:flex;gap:7px;overflow-x:auto;min-width:0;flex:1;padding:5px 2px 9px;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
-.time-strip::-webkit-scrollbar{display:none}
-.time-strip button{flex:none;min-width:46px;height:42px;padding:0 13px;border-radius:21px;background:var(--container);border:1px solid var(--outline);color:var(--on-var);font-size:15px;font-variant-numeric:tabular-nums;scroll-snap-align:center;transition:background .16s,color .16s,border-color .16s}
+.time-strip{display:flex;gap:8px;overflow-x:auto;min-width:0;flex:1;padding:7px max(8px,calc((100% - 52px)/2)) 11px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--outline) transparent;overscroll-behavior-x:contain;touch-action:pan-x; -webkit-overflow-scrolling:touch}
+.time-strip::-webkit-scrollbar{height:4px}
+.time-strip::-webkit-scrollbar-track{background:transparent}
+.time-strip::-webkit-scrollbar-thumb{background:var(--outline);border-radius:4px}
+.time-strip button{flex:none;width:52px;height:46px;padding:0 10px;border-radius:23px;background:var(--container);border:1px solid var(--outline);color:var(--on-var);font-size:16px;font-variant-numeric:tabular-nums;scroll-snap-align:center;scroll-snap-stop:always;transition:background .16s,color .16s,border-color .16s}
 .time-strip button.cur{background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-weight:600}
 .time-toggle{position:fixed;z-index:50;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(520px,calc(100vw - 28px));height:54px;border-radius:28px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:600;box-shadow:0 8px 26px rgba(0,0,0,.35);padding:0 20px}
 .time-toggle .toggle-mark{font-size:20px;line-height:1}
@@ -453,14 +455,37 @@ function buildStrip(el,n,key){
   });
 }
 buildStrip(wh,24,'h');buildStrip(wm,60,'mi');
+const wheelValues={wh:null,wm:null};
+const stripScrollTimers=new WeakMap();
 function setWheel(el,i){
   el.querySelectorAll('button').forEach((b,n)=>b.classList.toggle('cur',n===i));
+  const key=el.id;
+  if(wheelValues[key]===i)return;
+  wheelValues[key]=i;
   const current=el.children[i];
   if(current){
     const left=current.offsetLeft-(el.clientWidth-current.offsetWidth)/2;
     el.scrollTo({left,behavior:'smooth'});
   }
 }
+[wh,wm].forEach(el=>{
+  el.addEventListener('scroll',()=>{
+    clearTimeout(stripScrollTimers.get(el));
+    stripScrollTimers.set(el,setTimeout(()=>{
+      const center=el.scrollLeft+el.clientWidth/2;
+      let nearest=null,dist=Infinity;
+      [...el.children].forEach(b=>{
+        const x=b.offsetLeft+b.offsetWidth/2,d=Math.abs(x-center);
+        if(d<dist){dist=d;nearest=b}
+      });
+      if(nearest){
+        const value=Number(nearest.dataset.value);
+        if(el===wh&&wall(base,getNow()).h!==value)setFixed({h:value});
+        if(el===wm&&wall(base,getNow()).mi!==value)setFixed({mi:value});
+      }
+    },110));
+  },{passive:true});
+});
 timeToggle.addEventListener('click',()=>{
   const open=!tp.classList.contains('open');
   tp.classList.toggle('open',open);
@@ -523,7 +548,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=4", {
+      const registration = await navigator.serviceWorker.register("./sw.js?v=5", {
         scope: "./",
         updateViaCache: "none"
       });
