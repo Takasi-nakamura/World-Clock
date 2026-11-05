@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="世界時計">
-<link rel="manifest" href="./manifest.webmanifest?v=5">
-<link rel="icon" href="./icon.svg?v=5" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./icon.svg?v=5">
+<link rel="manifest" href="./manifest.webmanifest?v=6">
+<link rel="icon" href="./icon.svg?v=6" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg?v=6">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -106,15 +106,17 @@ h1{margin:0;font-size:28px;line-height:36px;font-weight:500;letter-spacing:0}
 .dstep .icon-btn{width:44px;height:44px}
 .dlbl{text-align:center;font-size:16px;font-weight:500;line-height:22px}
 .dlbl small{display:block;font-size:12px;line-height:16px;font-weight:400;color:var(--on-var)}
-.time-chooser{display:grid;gap:10px;margin-top:14px}
-.time-row{display:flex;align-items:center;gap:10px;min-width:0}
-.time-label{flex:none;width:22px;font-size:12px;color:var(--on-var);text-align:center}
-.time-strip{display:flex;gap:8px;overflow-x:auto;min-width:0;flex:1;padding:7px max(8px,calc((100% - 52px)/2)) 11px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--outline) transparent;overscroll-behavior-x:contain;touch-action:pan-x; -webkit-overflow-scrolling:touch}
-.time-strip::-webkit-scrollbar{height:4px}
-.time-strip::-webkit-scrollbar-track{background:transparent}
-.time-strip::-webkit-scrollbar-thumb{background:var(--outline);border-radius:4px}
-.time-strip button{flex:none;width:52px;height:46px;padding:0 10px;border-radius:23px;background:var(--container);border:1px solid var(--outline);color:var(--on-var);font-size:16px;font-variant-numeric:tabular-nums;scroll-snap-align:center;scroll-snap-stop:always;transition:background .16s,color .16s,border-color .16s}
-.time-strip button.cur{background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-weight:600}
+.time-chooser{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.time-row{display:flex;flex-direction:column;gap:7px;min-width:0;align-items:stretch}
+.time-label{font-size:12px;color:var(--on-var);text-align:center;letter-spacing:.08em;font-weight:600}
+.wheel{height:220px;position:relative;overflow:hidden;border-radius:22px;background:var(--container);border:1px solid var(--outline);touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
+.wheel::-webkit-scrollbar{display:none}
+.wheel-track{padding:88px 0}
+.wheel-item{height:44px;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--on-var);scroll-snap-align:center;scroll-snap-stop:always;opacity:.48;transform:scale(.88);transition:opacity .16s,transform .16s,color .16s}
+.wheel-item.cur{opacity:1;transform:scale(1);color:var(--on);font-weight:600}
+.wheel::after{content:"";position:absolute;left:8px;right:8px;top:88px;height:44px;border-top:1px solid var(--outline);border-bottom:1px solid var(--outline);border-radius:12px;pointer-events:none;background:color-mix(in srgb,var(--primary) 7%,transparent)}
+.wheel-hint{font-size:11px;color:var(--on-var);text-align:center;margin-top:4px}
+.time-chooser:focus-within .wheel{border-color:var(--primary)}
 .time-toggle{position:fixed;z-index:50;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(520px,calc(100vw - 28px));height:54px;border-radius:28px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:600;box-shadow:0 8px 26px rgba(0,0,0,.35);padding:0 20px}
 .time-toggle .toggle-mark{font-size:20px;line-height:1}
 .time-toggle .toggle-chevron{font-size:19px;transition:transform .25s}
@@ -181,9 +183,9 @@ body.time-open .time-toggle{background:var(--container-hi);color:var(--on);borde
       <div class="dlbl"><span id="dl"></span><small id="dls"></small></div>
       <button class="icon-btn" id="dnext" aria-label="次の日"><svg viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
     </div>
-    <div class="time-chooser">
-      <div class="time-row"><span class="time-label">時</span><div class="time-strip" id="wh" aria-label="時を選択"></div></div>
-      <div class="time-row"><span class="time-label">分</span><div class="time-strip" id="wm" aria-label="分を選択"></div></div>
+    <div class="time-chooser" aria-label="時刻を選択">
+      <div class="time-row"><span class="time-label">HOUR · 時</span><div class="wheel" id="wh" role="listbox" aria-label="時"><div class="wheel-track"></div></div><span class="wheel-hint">上下にスワイプ</span></div>
+      <div class="time-row"><span class="time-label">MINUTE · 分</span><div class="wheel" id="wm" role="listbox" aria-label="分"><div class="wheel-track"></div></div><span class="wheel-hint">上下にスワイプ</span></div>
     </div>
     <div class="presets" id="presets"></div>
   </section>
@@ -439,52 +441,52 @@ function setFixed(o){
   LS.set("wc-instant",inst);
   refresh();
 }
-function buildStrip(el,n,key){
-  const f=document.createDocumentFragment();
-  for(let i=0;i<n;i++){
-    const b=document.createElement('button');
-    b.type='button';b.textContent=String(i).padStart(2,'0');b.dataset.value=i;
-    b.setAttribute('aria-label',key==='h'?i+'時':i+'分');
-    f.appendChild(b);
+function buildWheel(el,n,key){
+  const track=el.querySelector('.wheel-track'),f=document.createDocumentFragment();
+  for(let cycle=0;cycle<5;cycle++)for(let i=0;i<n;i++){
+    const item=document.createElement('div');
+    item.className='wheel-item';item.textContent=String(i).padStart(2,'0');
+    item.dataset.value=i;item.setAttribute('aria-label',key==='h'?i+'時':i+'分');
+    item.setAttribute('role','option');f.appendChild(item);
   }
-  el.appendChild(f);
-  el.addEventListener('click',e=>{
-    const b=e.target.closest('button');if(!b)return;
-    const value=Number(b.dataset.value);
-    setFixed(key==='h'?{h:value}:{mi:value});
-  });
+  track.appendChild(f);
 }
-buildStrip(wh,24,'h');buildStrip(wm,60,'mi');
+buildWheel(wh,24,'h');buildWheel(wm,60,'mi');
 const wheelValues={wh:null,wm:null};
-const stripScrollTimers=new WeakMap();
-function setWheel(el,i){
-  el.querySelectorAll('button').forEach((b,n)=>b.classList.toggle('cur',n===i));
-  const key=el.id;
-  if(wheelValues[key]===i)return;
-  wheelValues[key]=i;
-  const current=el.children[i];
-  if(current){
-    const left=current.offsetLeft-(el.clientWidth-current.offsetWidth)/2;
-    el.scrollTo({left,behavior:'smooth'});
-  }
+const wheelScrollTimers=new WeakMap();
+function centerWheel(el,value,force=false){
+  const key=el.id,n=key==='wh'?24:60;
+  el.querySelectorAll('.wheel-item').forEach(item=>item.classList.toggle('cur',Number(item.dataset.value)===value && Math.abs(item.offsetTop+22-(el.scrollTop+el.clientHeight/2))<23));
+  if(!force&&wheelValues[key]===value)return;
+  wheelValues[key]=value;
+  const index=n*2+value,item=el.children[0].children[index];
+  if(item)el.scrollTo({top:item.offsetTop-(el.clientHeight-item.offsetHeight)/2,behavior:force?'auto':'smooth'});
+}
+function syncWheelSelection(el){
+  const center=el.scrollTop+el.clientHeight/2;
+  let nearest=null,dist=Infinity;
+  el.querySelectorAll('.wheel-item').forEach(item=>{
+    const d=Math.abs(item.offsetTop+item.offsetHeight/2-center);
+    if(d<dist){dist=d;nearest=item}
+  });
+  if(!nearest)return;
+  const value=Number(nearest.dataset.value);
+  el.querySelectorAll('.wheel-item').forEach(item=>item.classList.toggle('cur',item===nearest));
+  if(el===wh&&wall(base,getNow()).h!==value)setFixed({h:value});
+  if(el===wm&&wall(base,getNow()).mi!==value)setFixed({mi:value});
 }
 [wh,wm].forEach(el=>{
   el.addEventListener('scroll',()=>{
-    clearTimeout(stripScrollTimers.get(el));
-    stripScrollTimers.set(el,setTimeout(()=>{
-      const center=el.scrollLeft+el.clientWidth/2;
-      let nearest=null,dist=Infinity;
-      [...el.children].forEach(b=>{
-        const x=b.offsetLeft+b.offsetWidth/2,d=Math.abs(x-center);
-        if(d<dist){dist=d;nearest=b}
-      });
-      if(nearest){
-        const value=Number(nearest.dataset.value);
-        if(el===wh&&wall(base,getNow()).h!==value)setFixed({h:value});
-        if(el===wm&&wall(base,getNow()).mi!==value)setFixed({mi:value});
-      }
-    },110));
+    clearTimeout(wheelScrollTimers.get(el));
+    wheelScrollTimers.set(el,setTimeout(()=>syncWheelSelection(el),90));
   },{passive:true});
+  el.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;
+    e.preventDefault();const n=el===wh?24:60;
+    const current=Number(el.querySelector('.wheel-item.cur')?.dataset.value||0);
+    const next=(current+(e.key==='ArrowUp'?-1:1)+n)%n;
+    setFixed(el===wh?{h:next}:{mi:next});
+  });
 });
 timeToggle.addEventListener('click',()=>{
   const open=!tp.classList.contains('open');
@@ -517,7 +519,7 @@ function syncTP(d){
   liveBtn.classList.toggle('on',!fixed);
   setText(liveBtn,fixed?'いまに戻す':'リアルタイム');
   setText($('#pd2v'),nameOf(base)+'  '+offset(base,d));
-  setWheel(wh,w.h);setWheel(wm,w.mi);
+  centerWheel(wh,w.h);centerWheel(wm,w.mi);
   const wd=new Date(Date.UTC(w.y,w.mo-1,w.d)).getUTCDay();
   setText($('#dl'),`${w.mo}月${w.d}日（${WD[wd]}）`);
   const t=wall(base,new Date()),dd=Math.round((Date.UTC(w.y,w.mo-1,w.d)-Date.UTC(t.y,t.mo-1,t.d))/864e5);
@@ -548,7 +550,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=5", {
+      const registration = await navigator.serviceWorker.register("./sw.js?v=6", {
         scope: "./",
         updateViaCache: "none"
       });
