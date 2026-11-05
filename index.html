@@ -9,26 +9,26 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="世界時計">
-<link rel="manifest" href="./manifest.webmanifest?v=6">
-<link rel="icon" href="./icon.svg?v=6" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./icon.svg?v=6">
+<link rel="manifest" href="./manifest.webmanifest?v=7">
+<link rel="icon" href="./icon.svg?v=7" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg?v=7">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#000;--surface:#0e0e10;--container:#1a1a1d;--container-hi:#262629;
   --on:#fff;--on-var:#c6c6cb;--outline:#3b3b40;--primary:#fff;--on-primary:#000;
-  --shadow:0 12px 32px rgba(0,0,0,.7);color-scheme:dark;
+  --shadow:0 16px 40px rgba(0,0,0,.58);--surface-low:#101012;--surface-high:#242428;--surface-highest:#2d2d32;--radius-card:28px;color-scheme:dark;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
   --bg:#fff;--surface:#f6f6f8;--container:#efeff2;--container-hi:#e3e3e8;
   --on:#000;--on-var:#4a4a50;--outline:#c9c9d0;--primary:#000;--on-primary:#fff;
-  --shadow:0 12px 32px rgba(0,0,0,.22);color-scheme:light;}}
+  --shadow:0 16px 40px rgba(0,0,0,.14);--surface-low:#f2f2f5;--surface-high:#e8e8ed;--surface-highest:#dedee4;--radius-card:28px;color-scheme:light;}}
 :root[data-theme="light"]{
   --bg:#fff;--surface:#f6f6f8;--container:#efeff2;--container-hi:#e3e3e8;
   --on:#000;--on-var:#4a4a50;--outline:#c9c9d0;--primary:#000;--on-primary:#fff;
-  --shadow:0 12px 32px rgba(0,0,0,.22);color-scheme:light;}
-:root[data-theme="dark"]{color-scheme:dark}
+  --shadow:0 16px 40px rgba(0,0,0,.14);--surface-low:#f2f2f5;--surface-high:#e8e8ed;--surface-highest:#dedee4;--radius-card:28px;color-scheme:light;}
+:root[data-theme="dark"]{--surface-low:#101012;--surface-high:#242428;--surface-highest:#2d2d32;--radius-card:28px;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--on);font-family:"Roboto","Noto Sans JP",system-ui,sans-serif;min-height:100%}
@@ -42,8 +42,8 @@ h1{margin:0;font-size:28px;line-height:36px;font-weight:500;letter-spacing:0}
 .icon-btn{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;transition:background .2s}
 .icon-btn:hover{background:var(--container)}
 .pd-wrap{position:relative}
-.pd{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 24px;min-height:64px;
-  border-radius:32px;background:var(--container);border:1px solid var(--outline);text-align:left;transition:background .2s,border-color .2s}
+.pd{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px 10px 22px;min-height:64px;
+  border-radius:24px;background:var(--surface-high,var(--container));border:1px solid var(--outline);text-align:left;transition:background .2s,border-color .2s}
 .pd:hover{background:var(--container-hi)}
 .pd[aria-expanded="true"]{border-color:var(--primary)}
 .pd small{display:block;font-size:12px;line-height:16px;color:var(--on-var);letter-spacing:.4px}
@@ -67,10 +67,10 @@ h1{margin:0;font-size:28px;line-height:36px;font-weight:500;letter-spacing:0}
 .opt.on{background:var(--container-hi)}
 .empty{padding:28px 16px;text-align:center;color:var(--on-var);font-size:14px}
 #list{position:relative;display:flex;flex-direction:column;gap:12px;padding-top:4px}
-.card{position:relative;background:var(--container);border:1px solid transparent;border-radius:26px;padding:18px 18px 15px;
+.card{position:relative;background:var(--surface-low,var(--container));border:1px solid var(--outline);border-radius:var(--radius-card,28px);padding:20px 20px 17px;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;
   transition:transform .5s cubic-bezier(.2,.9,.25,1.05),box-shadow .25s,opacity .25s,border-color .25s,background .25s;cursor:grab}
-.card.sel{border-color:var(--outline);background:var(--container-hi)}
+.card.sel{border-color:var(--primary);background:var(--surface-high,var(--container-hi))}
 .card.dragging{transition:box-shadow .25s,border-color .25s;z-index:10;box-shadow:var(--shadow);cursor:grabbing;border-color:var(--primary);background:var(--container-hi)}
 .card.leaving{opacity:0;transform:scale(.9)}
 .card.enter{animation:in .5s cubic-bezier(.2,.9,.25,1.05)}
@@ -92,7 +92,7 @@ h1{margin:0;font-size:28px;line-height:36px;font-weight:500;letter-spacing:0}
 .hint{margin:16px 4px 0;font-size:12px;color:var(--on-var);text-align:center}
 .none{padding:48px 16px;text-align:center;color:var(--on-var)}
 /* 時刻指定 */
-.tp{position:fixed;z-index:45;left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100vw - 24px));max-height:min(76vh,680px);overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--outline);border-radius:28px;padding:14px;margin:0;box-shadow:var(--shadow);opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,18px) scale(.98);transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .24s,visibility .24s}
+.tp{position:fixed;z-index:45;left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100vw - 24px));max-height:min(82vh,720px);overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--outline);border-radius:32px;padding:18px;margin:0;box-shadow:var(--shadow);opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,18px) scale(.98);transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .24s,visibility .24s}
 .tp.open{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1)}
 .tp.fixed{border-color:var(--primary)}
 .tp-top{display:flex;align-items:center;gap:8px}
@@ -206,9 +206,12 @@ try{ALL=Intl.supportedValuesOf('timeZone').slice()}catch(e){
   ALL=['Pacific/Honolulu','America/Anchorage','America/Los_Angeles','America/Denver','America/Chicago','America/New_York','America/Sao_Paulo','Atlantic/Azores','Europe/London','Europe/Paris','Europe/Moscow','Africa/Cairo','Africa/Johannesburg','Asia/Dubai','Asia/Kolkata','Asia/Bangkok','Asia/Shanghai','Asia/Tokyo','Australia/Sydney','Pacific/Auckland'];
 }
 if(!ALL.includes('UTC'))ALL.push('UTC');
-const JA={Tokyo:'東京',Seoul:'ソウル',Shanghai:'上海',Hong_Kong:'香港',Taipei:'台北',Singapore:'シンガポール',Bangkok:'バンコク',Kolkata:'コルカタ',Dubai:'ドバイ',Moscow:'モスクワ',London:'ロンドン',Paris:'パリ',Berlin:'ベルリン',Rome:'ローマ',Madrid:'マドリード',Cairo:'カイロ',Johannesburg:'ヨハネスブルグ',New_York:'ニューヨーク',Chicago:'シカゴ',Denver:'デンバー',Los_Angeles:'ロサンゼルス',Honolulu:'ホノルル',Anchorage:'アンカレッジ',Sao_Paulo:'サンパウロ',Sydney:'シドニー',Auckland:'オークランド',Toronto:'トロント',Mexico_City:'メキシコシティ',Istanbul:'イスタンブール',Jakarta:'ジャカルタ',Manila:'マニラ',Karachi:'カラチ',Tehran:'テヘラン',Lagos:'ラゴス',Nairobi:'ナイロビ',Vancouver:'バンクーバー',UTC:'協定世界時'};
+const JA={Tokyo:'東京',Seoul:'ソウル',Shanghai:'上海',Hong_Kong:'香港',Taipei:'台北',Singapore:'シンガポール',Bangkok:'バンコク',Kolkata:'コルカタ',Dubai:'ドバイ',Moscow:'モスクワ',London:'ロンドン',Paris:'パリ',Berlin:'ベルリン',Rome:'ローマ',Madrid:'マドリード',Cairo:'カイロ',Johannesburg:'ヨハネスブルグ',New_York:'ニューヨーク',Chicago:'シカゴ',Denver:'デンバー',Los_Angeles:'ロサンゼルス',Honolulu:'ホノルル',Anchorage:'アンカレッジ',Sao_Paulo:'サンパウロ',Sydney:'シドニー',Auckland:'オークランド',Toronto:'トロント',Mexico_City:'メキシコシティ',Istanbul:'イスタンブール',Jakarta:'ジャカルタ',Manila:'マニラ',Karachi:'カラチ',Tehran:'テヘラン',Lagos:'ラゴス',Nairobi:'ナイロビ',Vancouver:'バンクーバー',Delhi:'デリー',Mumbai:'ムンバイ',Ho_Chi_Minh:'ホーチミン',Kuala_Lumpur:'クアラルンプール',Riyadh:'リヤド',Doha:'ドーハ',Jerusalem:'エルサレム',Athens:'アテネ',Amsterdam:'アムステルダム',Stockholm:'ストックホルム',Zurich:'チューリッヒ',Brussels:'ブリュッセル',Lisbon:'リスボン',Dublin:'ダブリン',Prague:'プラハ',Warsaw:'ワルシャワ',Helsinki:'ヘルシンキ',Bangui:'バンギ',Accra:'アクラ',Casablanca:'カサブランカ',Perth:'パース',Melbourne:'メルボルン',Brisbane:'ブリスベン',Adelaide:'アデレード',Auckland:'オークランド',Fiji:'フィジー',UTC:'協定世界時'};
+const COUNTRY={ 'Asia/Kolkata':['インド','India','ニューデリー','ムンバイ'], 'Asia/Singapore':['シンガポール','Singapore'], 'Asia/Tokyo':['日本','Japan'], 'Asia/Seoul':['韓国','大韓民国','South Korea'], 'Asia/Shanghai':['中国','China'], 'Asia/Hong_Kong':['香港','Hong Kong'], 'Asia/Taipei':['台湾','Taiwan'], 'Asia/Bangkok':['タイ','Thailand'], 'Asia/Jakarta':['インドネシア','Indonesia'], 'Asia/Manila':['フィリピン','Philippines'], 'Asia/Kuala_Lumpur':['マレーシア','Malaysia'], 'Asia/Dubai':['アラブ首長国連邦','UAE','ドバイ'], 'Asia/Karachi':['パキスタン','Pakistan'], 'Asia/Dhaka':['バングラデシュ','Bangladesh'], 'Asia/Kathmandu':['ネパール','Nepal'], 'Asia/Colombo':['スリランカ','Sri Lanka'], 'Asia/Ho_Chi_Minh':['ベトナム','Vietnam'], 'Asia/Riyadh':['サウジアラビア','Saudi Arabia'], 'Asia/Jerusalem':['イスラエル','Israel'], 'Europe/London':['イギリス','英国','UK','United Kingdom'], 'Europe/Paris':['フランス','France'], 'Europe/Berlin':['ドイツ','Germany'], 'Europe/Rome':['イタリア','Italy'], 'Europe/Madrid':['スペイン','Spain'], 'Europe/Amsterdam':['オランダ','Netherlands'], 'Europe/Moscow':['ロシア','Russia'], 'Europe/Istanbul':['トルコ','Türkiye','Turkey'], 'Europe/Dublin':['アイルランド','Ireland'], 'Europe/Zurich':['スイス','Switzerland'], 'Europe/Stockholm':['スウェーデン','Sweden'], 'Europe/Athens':['ギリシャ','Greece'], 'Europe/Lisbon':['ポルトガル','Portugal'], 'America/New_York':['アメリカ','米国','USA','United States','ニューヨーク'], 'America/Los_Angeles':['アメリカ','米国','USA','United States','ロサンゼルス'], 'America/Chicago':['アメリカ','米国','USA','United States','シカゴ'], 'America/Toronto':['カナダ','Canada'], 'America/Vancouver':['カナダ','Canada','バンクーバー'], 'America/Mexico_City':['メキシコ','Mexico'], 'America/Sao_Paulo':['ブラジル','Brazil'], 'Australia/Sydney':['オーストラリア','豪州','Australia'], 'Australia/Perth':['オーストラリア','豪州','Australia'], 'Pacific/Auckland':['ニュージーランド','New Zealand'], 'Africa/Cairo':['エジプト','Egypt'], 'Africa/Johannesburg':['南アフリカ','South Africa'], 'Africa/Lagos':['ナイジェリア','Nigeria'], 'Africa/Nairobi':['ケニア','Kenya'] };
 const cityOf=id=>id.split('/').pop();
 const nameOf=id=>JA[cityOf(id)]||cityOf(id).replace(/_/g,' ');
+const countryAliases=id=>COUNTRY[id]||[];
+const placeName=id=>countryAliases(id).length?nameOf(id)+' · '+countryAliases(id)[0]:nameOf(id);
 const LOCAL=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
 if(!ALL.includes(LOCAL))ALL.push(LOCAL);
 
@@ -382,7 +385,7 @@ let built=null;
 function build(){
   const now=new Date();
   built=ALL.map(id=>{const off=offset(id,now);
-    return{id,off,key:(id+' '+nameOf(id)+' '+off+' '+off.replace('UTC','GMT')+' '+id.replace(/[_/]/g,' ')).toLowerCase()}})
+    return{id,off,key:(id+' '+nameOf(id)+' '+placeName(id)+' '+countryAliases(id).join(' ')+' '+off+' '+off.replace('UTC','GMT')+' '+id.replace(/[_/]/g,' ')).toLowerCase()}})
     .sort((a,b)=>{const n=s=>{const m=s.match(/([+-])(\d+)(?::(\d+))?/);return m?(m[1]==='-'?-1:1)*(+m[2]*60+(+m[3]||0)):0};return n(a.off)-n(b.off)||a.id.localeCompare(b.id)});
 }
 function picker(c){
@@ -396,7 +399,7 @@ function picker(c){
     rows.forEach(b=>{
       const o=document.createElement('button');o.className='opt'+(c.isOn(b.id)?' on':'');o.setAttribute('role','option');o.dataset.id=b.id;
       o.innerHTML='<span class="t"><b></b><span></span></span><span class="o"></span>';
-      o.querySelector('b').textContent=nameOf(b.id);
+      o.querySelector('b').textContent=placeName(b.id);
       o.querySelector('.t span').textContent=b.id;
       o.querySelector('.o').textContent=b.off;
       frag.appendChild(o);
@@ -550,7 +553,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=6", {
+      const registration = await navigator.serviceWorker.register("./sw.js?v=7", {
         scope: "./",
         updateViaCache: "none"
       });
