@@ -169,7 +169,13 @@ function updateCard(el,now,lday){
   const phase=localHour>=5&&localHour<11?'morning':localHour>=11&&localHour<17?'day':'night';
   el.dataset.phase=phase;
   const q=s=>el.querySelector(s);
-  q('.phase-label').textContent=phase==='morning'?'朝':phase==='day'?'昼':'夜';
+  const phaseUI={
+    morning:{label:'朝',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 14a7 7 0 0 1 14 0M12 2v3M4.93 4.93l2.12 2.12M19.07 4.93l-2.12 2.12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'},
+    day:{label:'昼',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'},
+    night:{label:'夜',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m17 3 .6 1.4L19 5l-1.4.6L17 7l-.6-1.4L15 5l1.4-.6L17 3Z" fill="currentColor"/></svg>'}
+  }[phase];
+  q('.phase-label').innerHTML=phaseUI.icon+'<span>'+phaseUI.label+'</span>';
+  q('.phase-label').setAttribute('aria-label',phaseUI.label);
   if(q('.hm').textContent!==r.hm)q('.hm').textContent=r.hm;
   const ss=inst==null?r.ss:'';if(q('.ss').textContent!==ss)q('.ss').textContent=ss;
   if(q('.date').textContent!==r.date)q('.date').textContent=r.date;
