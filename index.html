@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="世界時計">
-<link rel="manifest" href="./manifest.webmanifest?v=12">
-<link rel="icon" href="./icon.svg?v=12" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest?v=13">
+<link rel="icon" href="./icon.svg?v=13" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon.svg?v=12">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -142,6 +142,110 @@ body.time-open .time-toggle{background:var(--container-hi);color:var(--on);borde
 .pre{flex:none;height:38px;min-width:58px;padding:0 14px;border-radius:19px;border:1px solid var(--outline);font-size:14px;font-variant-numeric:tabular-nums;transition:background .15s,color .15s}
 .pre:hover{background:var(--container-hi)}
 .pre.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+/* ---------- UI refresh v13 ---------- */
+:root{
+  --bg:#07111f;--surface:#0d1b2c;--container:#13243a;--container-hi:#1c3551;
+  --on:#f2f7ff;--on-var:#9db1c9;--outline:rgba(151,184,222,.2);
+  --primary:#8bd8ff;--on-primary:#061522;
+  --shadow:0 24px 70px rgba(0,0,0,.42);
+  --surface-low:#0d1b2c;--surface-high:#142840;--surface-highest:#1c3551;
+  --radius-card:26px;color-scheme:dark;
+}
+@media(prefers-color-scheme:light){
+ :root:not([data-theme="dark"]){
+  --bg:#f3f7fc;--surface:#ffffff;--container:#eaf1f8;--container-hi:#dce8f4;
+  --on:#14243a;--on-var:#657b95;--outline:rgba(57,88,125,.18);
+  --primary:#176ca8;--on-primary:#fff;--shadow:0 20px 55px rgba(35,66,102,.12);
+  --surface-low:#fff;--surface-high:#edf5fc;--surface-highest:#e2edf7;color-scheme:light;
+ }
+}
+:root[data-theme="light"]{
+ --bg:#f3f7fc;--surface:#fff;--container:#eaf1f8;--container-hi:#dce8f4;
+ --on:#14243a;--on-var:#657b95;--outline:rgba(57,88,125,.18);
+ --primary:#176ca8;--on-primary:#fff;--shadow:0 20px 55px rgba(35,66,102,.12);
+ --surface-low:#fff;--surface-high:#edf5fc;--surface-highest:#e2edf7;color-scheme:light;
+}
+:root[data-theme="dark"]{--surface-low:#0d1b2c;--surface-high:#142840;--surface-highest:#1c3551;color-scheme:dark}
+body{
+ background:
+  radial-gradient(ellipse at 12% -12%,rgba(37,126,184,.2),transparent 38rem),
+  radial-gradient(ellipse at 100% 42%,rgba(39,94,151,.12),transparent 34rem),
+  var(--bg);
+}
+.wrap{max-width:760px;padding:0 22px 112px}
+header{
+ background:color-mix(in srgb,var(--bg) 84%,transparent);
+ -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+ padding:18px 0 16px;
+}
+.bar{margin-bottom:18px}
+h1{font-size:27px;line-height:32px;font-weight:700;letter-spacing:.01em}
+.bar h1::after{
+ content:"世界の時刻を、ひと目で。";display:block;margin-top:3px;
+ color:var(--on-var);font-size:11px;line-height:16px;font-weight:400;letter-spacing:.12em;
+}
+.icon-btn{border:1px solid var(--outline);background:var(--surface);box-shadow:0 5px 18px rgba(0,0,0,.08)}
+.icon-btn:hover{background:var(--container-hi)}
+.pd{background:linear-gradient(110deg,var(--surface-high),var(--surface));border-color:var(--outline);border-radius:20px;min-height:68px}
+.pd:hover{background:var(--container-hi)}
+.panel{background:var(--surface);border-color:var(--outline);border-radius:22px;backdrop-filter:blur(20px)}
+.search{border-radius:15px;background:var(--container)}
+.opt{border-radius:14px}
+#list{gap:14px;padding-top:8px}
+.card{
+ background:linear-gradient(120deg,color-mix(in srgb,var(--surface-low) 94%,var(--primary) 6%),var(--surface-low));
+ border:1px solid var(--outline);border-radius:26px;padding:23px 26px 20px;
+ box-shadow:0 8px 26px rgba(0,0,0,.09);
+}
+.card.sel{
+ border-color:color-mix(in srgb,var(--primary) 70%,transparent);
+ background:linear-gradient(115deg,color-mix(in srgb,var(--surface-high) 90%,var(--primary) 10%),var(--surface-high));
+ box-shadow:0 12px 34px color-mix(in srgb,var(--primary) 10%,transparent);
+}
+@media(hover:hover){.card:not(.dragging):hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.15)}}
+.ttl h2{font-size:23px;font-weight:650;letter-spacing:.01em}
+.ttl p{font-size:11px;letter-spacing:.02em}
+.chip{height:30px;border-radius:12px;background:color-mix(in srgb,var(--container) 70%,transparent);border-color:var(--outline);font-size:12px}
+.rm{width:36px;height:36px;border-radius:12px;margin-top:-3px}
+.rm:hover{background:var(--container-hi)}
+.time{margin:14px 0 11px;font-size:clamp(52px,9vw,72px);font-weight:400;letter-spacing:-2px}
+.time .ss{color:var(--on-var);opacity:.75}
+.bot{font-size:13px}
+.bot .date{font-weight:500}
+.rel{background:var(--container);border-radius:9px;padding:4px 9px}
+.hint{margin:18px 4px 0;letter-spacing:.02em}
+.tp{
+ width:min(720px,calc(100vw - 32px));background:var(--surface);
+ border-color:var(--outline);border-radius:26px;
+}
+.tp .pd{background:var(--container);border-radius:16px}
+.live{border-radius:14px}
+.wheel{border-radius:16px;background:var(--container);border-color:var(--outline)}
+.wheel::after{border-radius:10px;border-color:color-mix(in srgb,var(--primary) 55%,var(--outline))}
+.pre{border-radius:12px;background:var(--container);border-color:var(--outline)}
+.pre.on{background:var(--primary);color:var(--on-primary)}
+.time-toggle{
+ background:linear-gradient(110deg,#8bd8ff,#67b8ed);color:#061522;
+ border-radius:18px;box-shadow:0 12px 32px rgba(26,125,184,.28);
+ font-weight:700;letter-spacing:.01em;
+}
+body.time-open .time-toggle{background:var(--surface);color:var(--on);border-color:var(--outline)}
+button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 75%,transparent);outline-offset:3px}
+@media(max-width:600px){
+ .wrap{padding-left:14px;padding-right:14px;padding-bottom:104px}
+ header{padding-top:12px}
+ h1{font-size:25px}
+ .card{padding:18px 17px 16px;border-radius:22px}
+ .ttl h2{font-size:20px}
+ .time{font-size:clamp(46px,13vw,60px);letter-spacing:-1.4px}
+ .tp{width:calc(100vw - 16px);bottom:calc(76px + env(safe-area-inset-bottom,0px));padding:13px}
+ .tp .pd{padding-left:12px}
+ .live{padding:0 11px;font-size:12px}
+ .time-toggle{height:54px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
@@ -185,7 +289,7 @@ body.time-open .time-toggle{background:var(--container-hi);color:var(--on);borde
     </div>
     <div class="time-chooser" aria-label="時刻を選択">
       <div class="time-row"><span class="time-label">HOUR · 時</span><div class="wheel" id="wh" role="listbox" aria-label="時"><div class="wheel-track"></div></div><span class="wheel-hint">左右にスワイプ</span></div>
-      <div class="time-row"><span class="time-label">MINUTE · 分</span><div class="wheel" id="wm" role="listbox" aria-label="分"><div class="wheel-track"></div></div><span class="wheel-hint">上下にスワイプ</span></div>
+      <div class="time-row"><span class="time-label">MINUTE · 分</span><div class="wheel" id="wm" role="listbox" aria-label="分"><div class="wheel-track"></div></div><span class="wheel-hint">左右にスワイプ</span></div>
     </div>
     <div class="presets" id="presets"></div>
   </section>
@@ -209,7 +313,7 @@ if(!ALL.includes('UTC'))ALL.push('UTC');
 // ブラウザ間のIANA別名・収録差を吸収し、代表的な地域は必ず候補に含める
 const EXTRA_ZONES=['Asia/Kolkata','Asia/Calcutta','Asia/Singapore','Asia/Dubai','Asia/Bangkok','Asia/Jakarta','Asia/Manila','Asia/Kuala_Lumpur','Asia/Dhaka','Asia/Kathmandu','Asia/Colombo','Asia/Ho_Chi_Minh','Asia/Karachi','Europe/Amsterdam','Asia/Riyadh','Asia/Tokyo','Asia/Seoul','Asia/Shanghai','Asia/Taipei','Europe/London','Europe/Paris','Europe/Berlin','Europe/Rome','Europe/Madrid','Europe/Moscow','Europe/Istanbul','America/New_York','America/Chicago','America/Denver','America/Phoenix','America/Los_Angeles','America/Toronto','America/Vancouver','America/Mexico_City','America/Sao_Paulo','Africa/Cairo','Africa/Johannesburg','Africa/Lagos','Africa/Nairobi','Australia/Perth','Australia/Sydney','Australia/Melbourne','Pacific/Auckland'];
 EXTRA_ZONES.forEach(id=>{try{new Intl.DateTimeFormat('en',{timeZone:id});if(!ALL.includes(id))ALL.push(id)}catch(e){}});
-const JA={Calcutta:'コルカタ',Kolkata:'コルカタ',Tokyo:'東京',Seoul:'ソウル',Shanghai:'上海',Hong_Kong:'香港',Taipei:'台北',Singapore:'シンガポール',Bangkok:'バンコク',Kolkata:'コルカタ',Calcutta:'コルカタ',Dubai:'ドバイ',Moscow:'モスクワ',London:'ロンドン',Paris:'パリ',Berlin:'ミュンヘン',Rome:'ローマ',Madrid:'マドリード',Cairo:'カイロ',Johannesburg:'ヨハネスブルグ',New_York:'ニューヨーク',Chicago:'オースティン',Denver:'デンバー',Phoenix:'フェニックス',Los_Angeles:'サンフランシスコ',Karachi:'イスラマバード',Honolulu:'ホノルル',Anchorage:'アンカレッジ',Sao_Paulo:'サンパウロ',Sydney:'シドニー',Auckland:'オークランド',Toronto:'トロント',Mexico_City:'メキシコシティ',Istanbul:'イスタンブール',Jakarta:'ジャカルタ',Manila:'マニラ',Tehran:'テヘラン',Lagos:'ラゴス',Nairobi:'ナイロビ',Vancouver:'バンクーバー',Delhi:'デリー',Mumbai:'ムンバイ',Ho_Chi_Minh:'ホーチミン',Kuala_Lumpur:'クアラルンプール',Riyadh:'リヤド',Doha:'ドーハ',Jerusalem:'エルサレム',Athens:'アテネ',Amsterdam:'アムステルダム',Stockholm:'ストックホルム',Zurich:'チューリッヒ',Brussels:'ブリュッセル',Lisbon:'リスボン',Dublin:'ダブリン',Prague:'プラハ',Warsaw:'ワルシャワ',Helsinki:'ヘルシンキ',Bangui:'バンギ',Accra:'アクラ',Casablanca:'カサブランカ',Perth:'パース',Melbourne:'メルボルン',Brisbane:'ブリスベン',Adelaide:'アデレード',Auckland:'オークランド',Fiji:'フィジー',UTC:'協定世界時'};
+const JA={Calcutta:'チェンナイ',Kolkata:'チェンナイ',Tokyo:'東京',Seoul:'ソウル',Shanghai:'上海',Hong_Kong:'香港',Taipei:'台北',Singapore:'シンガポール',Bangkok:'バンコク',Dubai:'ドバイ',Moscow:'モスクワ',London:'ロンドン',Paris:'パリ',Berlin:'ミュンヘン',Rome:'ローマ',Madrid:'マドリード',Cairo:'カイロ',Johannesburg:'ヨハネスブルグ',New_York:'ニューヨーク',Chicago:'オースティン',Denver:'デンバー',Phoenix:'フェニックス',Los_Angeles:'サンフランシスコ',Karachi:'イスラマバード',Honolulu:'ホノルル',Anchorage:'アンカレッジ',Sao_Paulo:'サンパウロ',Sydney:'シドニー',Auckland:'オークランド',Toronto:'トロント',Mexico_City:'メキシコシティ',Istanbul:'イスタンブール',Jakarta:'ジャカルタ',Manila:'マニラ',Tehran:'テヘラン',Lagos:'ラゴス',Nairobi:'ナイロビ',Vancouver:'バンクーバー',Delhi:'デリー',Mumbai:'ムンバイ',Ho_Chi_Minh:'ホーチミン',Kuala_Lumpur:'クアラルンプール',Riyadh:'リヤド',Doha:'ドーハ',Jerusalem:'エルサレム',Athens:'アテネ',Amsterdam:'アムステルダム',Stockholm:'ストックホルム',Zurich:'チューリッヒ',Brussels:'ブリュッセル',Lisbon:'リスボン',Dublin:'ダブリン',Prague:'プラハ',Warsaw:'ワルシャワ',Helsinki:'ヘルシンキ',Bangui:'バンギ',Accra:'アクラ',Casablanca:'カサブランカ',Perth:'パース',Melbourne:'メルボルン',Brisbane:'ブリスベン',Adelaide:'アデレード',Auckland:'オークランド',Fiji:'フィジー',UTC:'協定世界時'};
 const COUNTRY={ 'Asia/Kolkata':['インド','India','インド標準時','ニューデリー','ムンバイ'], 'Asia/Calcutta':['インド','India','インド標準時','ニューデリー','ムンバイ'], 'Asia/Singapore':['シンガポール','Singapore'], 'Asia/Tokyo':['日本','Japan'], 'Asia/Seoul':['韓国','大韓民国','South Korea'], 'Asia/Shanghai':['中国','China'], 'Asia/Hong_Kong':['香港','Hong Kong'], 'Asia/Taipei':['台湾','Taiwan'], 'Asia/Bangkok':['タイ','Thailand'], 'Asia/Jakarta':['インドネシア','Indonesia'], 'Asia/Manila':['フィリピン','Philippines'], 'Asia/Kuala_Lumpur':['マレーシア','Malaysia'], 'Asia/Dubai':['アラブ首長国連邦','UAE','ドバイ'], 'Asia/Karachi':['パキスタン','Pakistan'], 'Asia/Dhaka':['バングラデシュ','Bangladesh'], 'Asia/Kathmandu':['ネパール','Nepal'], 'Asia/Colombo':['スリランカ','Sri Lanka'], 'Asia/Ho_Chi_Minh':['ベトナム','Vietnam'], 'Asia/Riyadh':['サウジアラビア','Saudi Arabia'], 'Asia/Jerusalem':['イスラエル','Israel'], 'Europe/London':['イギリス','英国','UK','United Kingdom'], 'Europe/Paris':['フランス','France'], 'Europe/Berlin':['ドイツ','Germany'], 'Europe/Rome':['イタリア','Italy'], 'Europe/Madrid':['スペイン','Spain'], 'Europe/Amsterdam':['オランダ','Netherlands'], 'Europe/Moscow':['ロシア','Russia'], 'Europe/Istanbul':['トルコ','Türkiye','Turkey'], 'Europe/Dublin':['アイルランド','Ireland'], 'Europe/Zurich':['スイス','Switzerland'], 'Europe/Stockholm':['スウェーデン','Sweden'], 'Europe/Athens':['ギリシャ','Greece'], 'Europe/Lisbon':['ポルトガル','Portugal'], 'America/New_York':['アメリカ','米国','USA','United States','ニューヨーク'], 'America/Los_Angeles':['アメリカ','米国','USA','United States','ロサンゼルス'], 'America/Chicago':['アメリカ','米国','USA','United States','シカゴ'], 'America/Toronto':['カナダ','Canada'], 'America/Vancouver':['カナダ','Canada','バンクーバー'], 'America/Mexico_City':['メキシコ','Mexico'], 'America/Sao_Paulo':['ブラジル','Brazil'], 'Australia/Sydney':['オーストラリア','豪州','Australia'], 'Australia/Perth':['オーストラリア','豪州','Australia'], 'Pacific/Auckland':['ニュージーランド','New Zealand'], 'Africa/Cairo':['エジプト','Egypt'], 'Africa/Johannesburg':['南アフリカ','South Africa'], 'Africa/Lagos':['ナイジェリア','Nigeria'], 'Africa/Nairobi':['ケニア','Kenya'] };
 const cityOf=id=>id.split('/').pop();
 const nameOf=id=>JA[cityOf(id)]||cityOf(id).replace(/_/g,' ');
@@ -260,7 +364,12 @@ async function syncApiClock(){
   apiClockBusy=true;
   const started=Date.now();
   try{
-    const response=await fetch('https://hourora.app/api/v1/time',{cache:'no-store'});
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),8000);
+    let response;
+    try{
+      response=await fetch('https://hourora.app/api/v1/time?tz=UTC',{cache:'no-store',signal:controller.signal});
+    }finally{clearTimeout(timeout)}
     if(!response.ok)throw new Error('Time API: '+response.status);
     const data=await response.json();
     if(!Number.isFinite(data.unixMs))throw new Error('Invalid time response');
@@ -608,7 +717,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=12", {
+      const registration = await navigator.serviceWorker.register("./sw.js?v=13", {
         scope: "./",
         updateViaCache: "none"
       });
