@@ -390,12 +390,41 @@ h1 {
 .phase-label {
   position: absolute;
   right: 18px;
-  bottom: 10px;
-  color: #fff;
-  font-size: 22px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 6px 11px 6px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 14px;
   line-height: 1;
   font-weight: 700;
-  letter-spacing: .08em;
+  letter-spacing: .04em;
+  background: rgba(255, 255, 255, .07);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.phase-label svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.card[data-phase="morning"] .phase-label {
+  color: #ffc66d;
+  background: rgba(255, 183, 77, .13);
+  border-color: rgba(255, 198, 109, .45);
+}
+.card[data-phase="day"] .phase-label {
+  color: #ffe17a;
+  background: rgba(255, 224, 122, .13);
+  border-color: rgba(255, 225, 122, .45);
+}
+.card[data-phase="night"] .phase-label {
+  color: #a9baff;
+  background: rgba(143, 165, 255, .14);
+  border-color: rgba(169, 186, 255, .45);
 }
 
 .card.sel {
