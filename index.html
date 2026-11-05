@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>世界時計</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#000;--container:rgba(255,255,255,.06);--container-hi:rgba(255,255,255,.11);
+  --glass:rgba(24,24,28,.5);--glass-hi:rgba(40,40,46,.6);--glass-line:rgba(255,255,255,.12);
+  --on:#fff;--on-var:#b9b9c2;--outline:rgba(255,255,255,.16);--primary:#fff;
+  --blob:rgba(255,255,255,.14);--shadow:0 18px 40px rgba(0,0,0,.55);
+  --day:linear-gradient(90deg,#14141a 0%,#3c3c46 25%,#e9e9f0 50%,#3c3c46 75%,#14141a 100%);
+  --dot:#fff;color-scheme:dark;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --bg:#f2f2f5;--container:rgba(255,255,255,.55);--container-hi:rgba(255,255,255,.8);
+  --glass:rgba(255,255,255,.55);--glass-hi:rgba(255,255,255,.8);--glass-line:rgba(255,255,255,.7);
+  --on:#000;--on-var:#55555d;--outline:rgba(0,0,0,.12);--primary:#000;
+  --blob:rgba(0,0,0,.09);--shadow:0 18px 40px rgba(0,0,0,.14);
+  --day:linear-gradient(90deg,#d7d7de 0%,#f5f5f8 25%,#2a2a30 50%,#f5f5f8 75%,#d7d7de 100%);
+  --dot:#000;color-scheme:light;}}
+:root[data-theme="light"]{
+  --bg:#f2f2f5;--container:rgba(255,255,255,.55);--container-hi:rgba(255,255,255,.8);
+  --glass:rgba(255,255,255,.55);--glass-hi:rgba(255,255,255,.8);--glass-line:rgba(255,255,255,.7);
+  --on:#000;--on-var:#55555d;--outline:rgba(0,0,0,.12);--primary:#000;
+  --blob:rgba(0,0,0,.09);--shadow:0 18px 40px rgba(0,0,0,.14);
+  --day:linear-gradient(90deg,#d7d7de 0%,#f5f5f8 25%,#2a2a30 50%,#f5f5f8 75%,#d7d7de 100%);
+  --dot:#000;color-scheme:light;}
+:root[data-theme="dark"]{
+  --bg:#000;--container:rgba(255,255,255,.06);--container-hi:rgba(255,255,255,.11);
+  --glass:rgba(24,24,28,.5);--glass-hi:rgba(40,40,46,.6);--glass-line:rgba(255,255,255,.12);
+  --on:#fff;--on-var:#b9b9c2;--outline:rgba(255,255,255,.16);--primary:#fff;
+  --blob:rgba(255,255,255,.14);--shadow:0 18px 40px rgba(0,0,0,.55);
+  --day:linear-gradient(90deg,#14141a 0%,#3c3c46 25%,#e9e9f0 50%,#3c3c46 75%,#14141a 100%);
+  --dot:#fff;color-scheme:dark;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:200px}
+body{margin:0;background:var(--bg);color:var(--on);font-family:"Roboto","Noto Sans JP",system-ui,sans-serif;min-height:100vh;transition:background .4s}
+svg{width:24px;height:24px;fill:currentColor;flex:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+
+/* 背景ブロブ */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;background:var(--blob);filter:blur(70px);animation:drift 22s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:46vmax;height:46vmax;left:-12vmax;top:-10vmax}
+.bg i:nth-child(2){width:38vmax;height:38vmax;right:-14vmax;top:30vh;animation-duration:28s;animation-delay:-6s}
+.bg i:nth-child(3){width:34vmax;height:34vmax;left:20vw;bottom:-14vmax;animation-duration:31s;animation-delay:-12s}
+@keyframes drift{to{transform:translate3d(6vw,8vh,0) scale(1.12)}}
+
+.wrap{max-width:580px;margin:0 auto;padding:0 16px 96px}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--glass-line);box-shadow:var(--shadow)}
+
+/* ヘッダー */
+header{position:sticky;top:0;z-index:20;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;margin:0 -16px;
+  background:linear-gradient(var(--bg) 40%,transparent)}
+.bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.title{display:flex;align-items:baseline;gap:10px}
+h1{margin:0;font-size:26px;line-height:34px;font-weight:500}
+.eyebrow{font-size:11px;letter-spacing:2.4px;color:var(--on-var);text-transform:uppercase}
+.icon-btn{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;transition:transform .2s,background .2s}
+.icon-btn:hover{background:var(--container-hi)}
+.icon-btn:active{transform:scale(.92)}
+
+/* タイムゾーンプルダウン */
+.pd-wrap{position:relative}
+.pd{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 22px;min-height:62px;border-radius:32px;text-align:left;transition:background .2s,border-color .2s}
+.pd:hover{background:var(--glass-hi)}
+.pd[aria-expanded="true"]{border-color:var(--primary)}
+.pd small{display:block;font-size:11px;line-height:16px;color:var(--on-var);letter-spacing:.6px}
+.pd b{display:block;font-size:16px;line-height:24px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd .lbl{min-width:0}
+.pd .chev{width:36px;height:36px;border-radius:18px;background:var(--container-hi);display:grid;place-items:center;transition:transform .3s cubic-bezier(.2,0,0,1)}
+.pd[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.panel{position:absolute;left:0;right:0;top:calc(100% + 8px);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;max-height:min(68vh,520px);
+  opacity:0;transform:scale(.96) translateY(-8px);transform-origin:top center;pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.2,0,0,1);background:var(--glass-hi);z-index:40}
+.panel.open{opacity:1;transform:none;pointer-events:auto}
+.search{display:flex;align-items:center;gap:8px;margin:12px 12px 6px;padding:0 16px;height:46px;border-radius:23px;background:var(--container);color:var(--on-var)}
+.search input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:var(--on);font:inherit;font-size:16px}
+.opts{overflow-y:auto;padding:4px 8px 12px;overscroll-behavior:contain}
+.opt{width:100%;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:20px;text-align:left;min-height:54px;transition:background .15s}
+.opt:hover,.opt:focus-visible{background:var(--container);outline:0}
+.opt.on{background:var(--container-hi)}
+.opt .t{flex:1;min-width:0}
+.opt .t b{display:block;font-weight:500;font-size:15px;line-height:22px}
+.opt .t span{display:block;font-size:12px;color:var(--on-var);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt .o{font-size:13px;color:var(--on-var);font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{padding:28px 16px;text-align:center;color:var(--on-var);font-size:14px}
+
+/* 時間ダイヤル */
+.dial{margin-top:12px;border-radius:30px;padding:18px 20px 16px;position:relative}
+.dial-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.pill{font-size:12px;padding:4px 11px;border-radius:14px;background:var(--container-hi);color:var(--on);transition:background .3s}
+.pill.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#34d27b;margin-right:6px;vertical-align:1px;box-shadow:0 0 8px #34d27b;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.dial-main{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.dial-time{font-weight:300;font-size:clamp(40px,12vw,56px);line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.dial-time small{font-size:.46em;color:var(--on-var);margin-left:2px}
+.dial-date{font-size:14px;text-align:right;color:var(--on-var);line-height:1.5}
+.dial-date b{display:block;color:var(--on);font-weight:500;font-size:15px}
+.dial-off{margin-top:6px;font-size:12px;color:var(--on-var)}
+.scrub{margin-top:16px;position:relative}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--outline),var(--on-var))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--outline)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 4px rgba(128,128,128,.25),0 4px 12px rgba(0,0,0,.35);transition:transform .15s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--dot)}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--on-var);margin-top:2px;font-variant-numeric:tabular-nums}
+.tools{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.chipbtn{height:34px;padding:0 13px;border-radius:17px;background:var(--container);border:1px solid var(--outline);font-size:13px;transition:background .2s,transform .15s;white-space:nowrap}
+.chipbtn:hover{background:var(--container-hi)}
+.chipbtn:active{transform:scale(.94)}
+.chipbtn.primary{background:var(--dot);color:var(--bg);border-color:transparent;font-weight:500}
+.dt{height:34px;border-radius:17px;background:var(--container);border:1px solid var(--outline);color:var(--on);font:inherit;font-size:13px;padding:0 10px;min-width:0;color-scheme:inherit}
+.hint{margin:12px 2px 0;font-size:12px;color:var(--on-var);line-height:1.6}
+
+/* カード */
+#list{position:relative;display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.card{position:relative;border-radius:28px;padding:20px 20px 16px;background:var(--container);border:1px solid var(--glass-line);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;cursor:grab;
+  transition:transform .5s cubic-bezier(.2,.9,.25,1.05),box-shadow .3s,border-color .25s,background .25s,opacity .25s}
+.card.sel{background:var(--container-hi);border-color:var(--primary)}
+.card.dragging{transition:box-shadow .25s,border-color .25s;z-index:10;box-shadow:var(--shadow);cursor:grabbing;border-color:var(--primary);background:var(--glass-hi)}
+.card.leaving{opacity:0;transform:scale(.9)}
+.card.enter{animation:in .5s cubic-bezier(.2,.9,.25,1.05)}
+@keyframes in{from{opacity:0;transform:scale(.9) translateY(-12px)}}
+.top{display:flex;align-items:flex-start;gap:8px}
+.ttl{flex:1;min-width:0}
+.ttl h2{margin:0;font-size:21px;line-height:28px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl p{margin:2px 0 0;font-size:11px;line-height:16px;color:var(--on-var);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;align-items:center;height:30px;padding:0 11px;border-radius:15px;border:1px solid var(--outline);font-size:12px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--container)}
+.rm{width:30px;height:30px;border-radius:15px;display:grid;place-items:center;color:var(--on-var);margin:0 -6px 0 0;transition:background .2s}
+.rm:hover{background:var(--container-hi);color:var(--on)}
+.rm svg{width:18px;height:18px}
+.time{margin:10px 0 4px;font-weight:300;font-size:clamp(46px,15vw,68px);line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.time .ss{color:var(--on-var);font-size:.5em;margin-left:4px}
+.bot{display:flex;align-items:center;gap:8px;color:var(--on-var);font-size:13px}
+.bot .date{flex:1;color:var(--on);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rel{font-size:11px;padding:3px 9px;border-radius:12px;background:var(--container-hi);white-space:nowrap}
+.rel.same{color:var(--on)}
+.grip{opacity:.45;width:20px;height:20px}
+.dayline{position:relative;height:6px;margin-top:14px;border-radius:3px;background:var(--day);opacity:.9}
+.dayline i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 3px var(--glass-line),0 0 10px var(--dot);transition:left .6s cubic-bezier(.2,.9,.25,1.05)}
+.none{padding:48px 16px;text-align:center;color:var(--on-var);border-radius:28px}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="wrap">
+  <header>
+    <div class="bar">
+      <div class="title"><h1>世界時計</h1><span class="eyebrow">World Clock</span></div>
+      <button class="icon-btn" id="theme" aria-label="テーマ切り替え"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg></button>
+    </div>
+    <div class="pd-wrap">
+      <button class="pd glass" id="pd" aria-haspopup="listbox" aria-expanded="false" style="border-radius:32px">
+        <span class="lbl"><small>基準タイムゾーン</small><b id="pdv"></b></span>
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg></span>
+      </button>
+      <div class="panel glass" id="panel" role="listbox">
+        <label class="search"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input id="q" type="search" placeholder="都市・地域・UTC+9 で検索" autocomplete="off"></label>
+        <div class="opts" id="opts"></div>
+      </div>
+    </div>
+
+    <section class="dial glass" aria-label="時間ダイヤル">
+      <div class="dial-head">
+        <span class="eyebrow">Time Dial</span>
+        <span class="pill live" id="mode">ライブ</span>
+      </div>
+      <div class="dial-main">
+        <div>
+          <div class="dial-time" id="dTime"></div>
+          <div class="dial-off" id="dOff"></div>
+        </div>
+        <div class="dial-date"><b id="dDate"></b><span id="dZone"></span></div>
+      </div>
+      <div class="scrub">
+        <input type="range" id="scrub" min="-10080" max="10080" step="15" value="0" aria-label="時間を前後にずらす">
+        <div class="scale"><span>-7日</span><span>今</span><span>+7日</span></div>
+      </div>
+      <div class="tools">
+        <button class="chipbtn" data-d="-60">−1時間</button>
+        <button class="chipbtn" data-d="60">+1時間</button>
+        <button class="chipbtn" data-d="360">+6時間</button>
+        <button class="chipbtn" data-d="1440">+1日</button>
+        <input type="datetime-local" class="dt" id="dt" aria-label="基準タイムゾーンでの日時を指定">
+        <button class="chipbtn primary" id="now">今</button>
+      </div>
+      <p class="hint">カードをタップすると、そのタイムゾーンを基準に表示を切り替えます。「同日・翌日・前日」は基準タイムゾーンの日付との比較です。</p>
+    </section>
+  </header>
+
+  <main id="list"></main>
+  <p class="hint" style="text-align:center;margin-top:18px">カードを長押しして並べ替えできます</p>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ICON_X='<svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
+const ICON_GRIP='<svg class="grip" viewBox="0 0 24 24"><path d="M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>';
+
+/* ---------- タイムゾーン ---------- */
+let ALL;
+try{ALL=Intl.supportedValuesOf('timeZone').slice()}catch(e){
+  ALL=['Pacific/Honolulu','America/Anchorage','America/Los_Angeles','America/Denver','America/Chicago','America/New_York','America/Sao_Paulo','Atlantic/Azores','Europe/London','Europe/Paris','Europe/Moscow','Africa/Cairo','Africa/Johannesburg','Asia/Dubai','Asia/Kolkata','Asia/Bangkok','Asia/Shanghai','Asia/Tokyo','Australia/Sydney','Pacific/Auckland'];
+}
+if(!ALL.includes('UTC'))ALL.push('UTC');
+const LOCAL=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+if(!ALL.includes(LOCAL))ALL.push(LOCAL);
+
+const JA={Tokyo:'東京',Seoul:'ソウル',Shanghai:'上海',Hong_Kong:'香港',Taipei:'台北',Singapore:'シンガポール',Bangkok:'バンコク',Kolkata:'コルカタ',Dubai:'ドバイ',Moscow:'モスクワ',London:'ロンドン',Paris:'パリ',Berlin:'ベルリン',Rome:'ローマ',Madrid:'マドリード',Cairo:'カイロ',Johannesburg:'ヨハネスブルグ',New_York:'ニューヨーク',Chicago:'シカゴ',Denver:'デンバー',Los_Angeles:'ロサンゼルス',Honolulu:'ホノルル',Anchorage:'アンカレッジ',Sao_Paulo:'サンパウロ',Sydney:'シドニー',Auckland:'オークランド',Toronto:'トロント',Mexico_City:'メキシコシティ',Istanbul:'イスタンブール',Jakarta:'ジャカルタ',Manila:'マニラ',Karachi:'カラチ',Tehran:'テヘラン',Lagos:'ラゴス',Nairobi:'ナイロビ',Vancouver:'バンクーバー',UTC:'協定世界時'};
+const cityOf=id=>id.split('/').pop();
+const nameOf=id=>JA[cityOf(id)]||cityOf(id).replace(/_/g,' ');
+
+const fc={};
+function F(id){
+  return fc[id]||(fc[id]={
+    t:new Intl.DateTimeFormat('ja-JP',{timeZone:id,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',weekday:'long',hour:'2-digit',minute:'2-digit',second:'2-digit'}),
+    o:new Intl.DateTimeFormat('en-US',{timeZone:id,timeZoneName:'shortOffset'}),
+    n:new Intl.DateTimeFormat('ja-JP',{timeZone:id,timeZoneName:'long'})});
+}
+const part=(ps,t)=>(ps.find(p=>p.type===t)||{}).value||'';
+function offsetLabel(id,d){
+  try{const v=part(F(id).o.formatToParts(d),'timeZoneName').replace('GMT','UTC');return v==='UTC'?'UTC±0':v}catch(e){return ''}
+}
+function longName(id){try{return part(F(id).n.formatToParts(new Date()),'timeZoneName')}catch(e){return ''}}
+function read(id,d){
+  const ps=F(id).t.formatToParts(d);
+  const y=+part(ps,'year'),m=+part(ps,'month'),da=+part(ps,'day');
+  const h=+part(ps,'hour'),mi=+part(ps,'minute');
+  return{hm:part(ps,'hour')+':'+part(ps,'minute'),ss:':'+part(ps,'second'),
+    date:`${y}年${m}月${da}日 ${part(ps,'weekday')}`,
+    y,m,da,h,mi,day:Date.UTC(y,m-1,da)/864e5,hf:h+mi/60};
+}
+/* 指定ゾーンのUTCオフセット(ms) */
+function zoneOffsetMs(id,t){
+  const r=F(id).t.formatToParts(new Date(t));
+  const g=k=>+part(r,k);
+  const asUTC=Date.UTC(g('year'),g('month')-1,g('day'),g('hour'),g('minute'),g('second'));
+  return asUTC-Math.floor(t/1000)*1000;
+}
+/* ゾーン内の壁時計の日時 → 瞬間 */
+function instantFromLocal(id,y,m,d,h,mi){
+  const guess=Date.UTC(y,m-1,d,h,mi);
+  let t=guess-zoneOffsetMs(id,guess);
+  t=guess-zoneOffsetMs(id,t);
+  return t;
+}
+function fmtOffset(ms){
+  const mins=Math.round(ms/60000);
+  if(mins===0)return '基準は「今」';
+  const sign=mins>0?'+':'−';const a=Math.abs(mins);
+  const d=Math.floor(a/1440),h=Math.floor(a%1440/60),m=a%60;
+  let s='';
+  if(d)s+=d+'日';if(h)s+=h+'時間';if(m)s+=m+'分';
+  return sign+s;
+}
+
+/* ---------- 状態 ---------- */
+let zones=(LS.get('wc-zones')||[]).filter(z=>ALL.includes(z));
+if(!zones.length)zones=[LOCAL,'Asia/Tokyo','America/New_York','Europe/London'].filter((z,i,a)=>a.indexOf(z)===i);
+let selected=LS.get('wc-sel');if(!zones.includes(selected))selected=zones[0];
+let offsetMs=0;
+const save=()=>{LS.set('wc-zones',zones);LS.set('wc-sel',selected)};
+const list=$('#list');
+const target=()=>Date.now()+offsetMs;
+
+/* ---------- カード ---------- */
+function makeCard(id){
+  const el=document.createElement('div');
+  el.className='card';el.dataset.id=id;
+  el.innerHTML=`<div class="top"><div class="ttl"><h2></h2><p></p></div><span class="chip"></span><button class="rm" aria-label="削除">${ICON_X}</button></div>
+  <div class="time"><span class="hm"></span><span class="ss"></span></div>
+  <div class="bot"><span class="date"></span><span class="rel"></span>${ICON_GRIP}</div>
+  <div class="dayline"><i></i></div>`;
+  el.querySelector('h2').textContent=nameOf(id);
+  const ln=longName(id);
+  el.querySelector('.ttl p').textContent=id+(ln?' ・ '+ln:'');
+  return el;
+}
+let baseDay=0;
+function updateCard(el,t){
+  const id=el.dataset.id,r=read(id,t);
+  const q=s=>el.querySelector(s);
+  if(q('.hm').textContent!==r.hm)q('.hm').textContent=r.hm;
+  q('.ss').textContent=r.ss;
+  if(q('.date').textContent!==r.date)q('.date').textContent=r.date;
+  const diff=r.day-baseDay;
+  const rel=diff===0?'同日':diff===1?'翌日':diff===-1?'前日':(diff>0?'+':'')+diff+'日';
+  const relEl=q('.rel');
+  if(relEl.textContent!==rel)relEl.textContent=rel;
+  relEl.classList.toggle('same',diff===0);
+  const o=offsetLabel(id,new Date(t));if(q('.chip').textContent!==o)q('.chip').textContent=o;
+  q('.dayline i').style.left=(r.hf/24*100).toFixed(2)+'%';
+  el.classList.toggle('sel',id===selected);
+}
+function updateDial(t){
+  const r=read(selected,t);
+  $('#dTime').innerHTML=r.hm+'<small>'+r.ss+'</small>';
+  $('#dDate').textContent=r.date;
+  $('#dZone').textContent=nameOf(selected)+' ・ '+offsetLabel(selected,new Date(t));
+  $('#dOff').textContent=fmtOffset(offsetMs);
+  const live=Math.abs(offsetMs)<1;
+  const mode=$('#mode');mode.textContent=live?'ライブ':'時間指定';mode.classList.toggle('live',live);
+  if(document.activeElement!==$('#scrub'))$('#scrub').value=Math.max(-10080,Math.min(10080,Math.round(offsetMs/60000/15)*15));
+  if(document.activeElement!==$('#dt')){
+    const f=new Intl.DateTimeFormat('sv-SE',{timeZone:selected,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    $('#dt').value=f.format(new Date(t)).replace(' ','T');
+  }
+}
+function refresh(){
+  const t=target();baseDay=read(selected,t).day;
+  list.querySelectorAll('.card').forEach(c=>updateCard(c,t));
+  updateDial(t);
+}
+function tick(){
+  refresh();
+  setTimeout(tick,1000-Date.now()%1000+4);
+}
+function mark(){
+  $('#pdv').textContent=`${nameOf(selected)}  (${selected})`;
+}
+function emptyMsg(){
+  list.innerHTML='<div class="none glass">上のプルダウンからタイムゾーンを追加してください</div>';
+}
+function render(){
+  list.innerHTML='';zones.forEach(z=>list.appendChild(makeCard(z)));
+  if(!zones.length)emptyMsg();
+  mark();refresh();
+}
+
+/* FLIP: DOM変更を滑らかに補間 */
+function flip(fn,skip){
+  const before=new Map([...list.children].map(c=>[c,c.getBoundingClientRect().top]));
+  fn();
+  const kids=[...list.children];
+  kids.forEach(c=>{if(c===skip)return;c.style.transition='none';c.style.transform=''});
+  const moves=[];
+  kids.forEach(c=>{if(c===skip||!before.has(c))return;const d=before.get(c)-c.getBoundingClientRect().top;if(d)moves.push([c,d])});
+  moves.forEach(([c,d])=>{c.style.transform=`translateY(${d}px)`});
+  void list.offsetHeight;
+  kids.forEach(c=>{if(c===skip)return;c.style.transition='';c.style.transform=''});
+}
+function addZone(id){
+  selected=id;
+  if(zones.includes(id)){
+    const el=list.querySelector(`[data-id="${CSS.escape(id)}"]`);
+    if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+  }else{
+    zones.unshift(id);
+    const empty=list.querySelector('.none');if(empty)empty.remove();
+    flip(()=>{const c=makeCard(id);c.classList.add('enter');list.prepend(c)});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  mark();refresh();save();
+}
+function removeZone(el){
+  const id=el.dataset.id;zones=zones.filter(z=>z!==id);
+  if(selected===id)selected=zones[0]||LOCAL;
+  el.classList.add('leaving');
+  setTimeout(()=>{flip(()=>el.remove());mark();
+    if(!zones.length)emptyMsg();
+    refresh();save()},230);
+}
+let drag=null,justDragged=false;
+list.addEventListener('click',e=>{
+  const rm=e.target.closest('.rm');if(rm){removeZone(rm.closest('.card'));return}
+  const c=e.target.closest('.card');
+  if(c&&!justDragged){selected=c.dataset.id;mark();refresh();save()}
+});
+
+/* ---------- ドラッグ並べ替え ---------- */
+list.addEventListener('contextmenu',e=>e.preventDefault());
+list.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.card');
+  if(!el||e.target.closest('.rm')||(e.pointerType==='mouse'&&e.button!==0))return;
+  drag={el,pid:e.pointerId,sx:e.clientX,sy:e.clientY,y:e.clientY,active:false,touch:e.pointerType!=='mouse',off:0,raf:0,timer:0};
+  if(drag.touch)drag.timer=setTimeout(activate,320);
+});
+window.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pid)return;
+  drag.y=e.clientY;
+  if(!drag.active&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>(drag.touch?8:4)){
+    if(drag.touch){clearTimeout(drag.timer);drag=null}else activate();
+  }
+});
+window.addEventListener('touchmove',e=>{if(drag&&drag.active)e.preventDefault()},{passive:false});
+['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,e=>{
+  if(!drag||e.pointerId!==drag.pid)return;
+  clearTimeout(drag.timer);
+  if(drag.active){
+    const el=drag.el;cancelAnimationFrame(drag.raf);
+    el.classList.remove('dragging');el.style.transform='';
+    zones=[...list.querySelectorAll('.card')].map(c=>c.dataset.id);save();
+    justDragged=true;setTimeout(()=>justDragged=false,50);
+  }
+  drag=null;
+}));
+function activate(){
+  if(!drag)return;
+  const el=drag.el;drag.active=true;
+  drag.off=drag.y-el.getBoundingClientRect().top;
+  el.classList.add('dragging');
+  if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
+  const loop=()=>{
+    if(!drag||!drag.active)return;
+    const y=drag.y,h=innerHeight;
+    if(y<200)scrollBy(0,-Math.min(18,(200-y)/6));
+    else if(y>h-90)scrollBy(0,Math.min(18,(y-(h-90))/4));
+    place();drag.raf=requestAnimationFrame(loop);
+  };
+  loop();
+}
+function place(){
+  const el=drag.el,lt=list.getBoundingClientRect().top;
+  const want=drag.y-drag.off-lt;
+  const center=want+el.offsetHeight/2;
+  const cards=[...list.querySelectorAll('.card')];
+  const others=cards.filter(c=>c!==el);
+  const idx=others.filter(c=>c.offsetTop+c.offsetHeight/2<center).length;
+  if(idx!==cards.indexOf(el)){
+    flip(()=>{others[idx]?list.insertBefore(el,others[idx]):list.appendChild(el)},el);
+  }
+  el.style.transform=`translateY(${want-el.offsetTop}px) scale(1.03)`;
+}
+
+/* ---------- 時間ダイヤル操作 ---------- */
+$('#scrub').addEventListener('input',e=>{offsetMs=+e.target.value*60000;refresh()});
+$('#dt').addEventListener('change',e=>{
+  const v=e.target.value;if(!v)return;
+  const [d,t]=v.split('T');const [y,m,dd]=d.split('-').map(Number);const [h,mi]=t.split(':').map(Number);
+  offsetMs=instantFromLocal(selected,y,m,dd,h,mi)-Date.now();
+  refresh();
+});
+document.querySelectorAll('.chipbtn[data-d]').forEach(b=>b.addEventListener('click',()=>{
+  offsetMs+=(+b.dataset.d)*60000;refresh();
+}));
+$('#now').addEventListener('click',()=>{offsetMs=0;refresh()});
+
+/* ---------- プルダウン ---------- */
+const pd=$('#pd'),panel=$('#panel'),opts=$('#opts'),q=$('#q');
+let built=null;
+function build(){
+  const now=new Date();
+  const n=s=>{const m=s.match(/([+-])(\d+)(?::(\d+))?/);return m?(m[1]==='-'?-1:1)*(+m[2]*60+(+m[3]||0)):0};
+  built=ALL.map(id=>{
+    const off=offsetLabel(id,now);
+    const ja=JA[cityOf(id)]||'';
+    return{id,off,n:n(off),key:(id+' '+nameOf(id)+' '+ja+' '+off+' '+off.replace('UTC','GMT')+' '+id.replace(/[_/]/g,' ')).toLowerCase()};
+  }).sort((a,b)=>a.n-b.n||a.id.localeCompare(b.id));
+}
+function fill(){
+  const s=q.value.trim().toLowerCase();
+  const rows=built.filter(b=>!s||b.key.includes(s));
+  opts.innerHTML='';
+  if(!rows.length){opts.innerHTML='<div class="empty">見つかりませんでした</div>';return}
+  const frag=document.createDocumentFragment();
+  rows.forEach(b=>{
+    const o=document.createElement('button');
+    o.className='opt'+(b.id===selected?' on':'');o.setAttribute('role','option');o.dataset.id=b.id;
+    o.innerHTML='<span class="t"><b></b><span></span></span><span class="o"></span>';
+    o.querySelector('b').textContent=nameOf(b.id);
+    o.querySelector('.t span').textContent=b.id;
+    o.querySelector('.o').textContent=b.off;
+    frag.appendChild(o);
+  });
+  opts.appendChild(frag);
+}
+function openP(){
+  if(!built)build();q.value='';fill();
+  panel.classList.add('open');pd.setAttribute('aria-expanded','true');
+  if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>q.focus(),50);
+}
+function closeP(){panel.classList.remove('open');pd.setAttribute('aria-expanded','false');q.blur()}
+pd.addEventListener('click',()=>panel.classList.contains('open')?closeP():openP());
+q.addEventListener('input',fill);
+opts.addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o)return;addZone(o.dataset.id);closeP()});
+document.addEventListener('pointerdown',e=>{if(panel.classList.contains('open')&&!e.target.closest('.pd-wrap'))closeP()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
+
+/* ---------- テーマ ---------- */
+const root=document.documentElement;
+const th=LS.get('wc-theme');if(th)root.dataset.theme=th;
+$('#theme').addEventListener('click',()=>{
+  const cur=root.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+  const next=cur==='dark'?'light':'dark';root.dataset.theme=next;LS.set('wc-theme',next);
+});
+
+render();tick();
+})();
+</script>
+</body>
+</html>
