@@ -13,7 +13,7 @@
 <link rel="icon" href="./icon.svg?v=20" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon.svg?v=20">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <div class="wrap">
@@ -74,6 +74,15 @@
   <button class="time-toggle" id="timeToggle" aria-expanded="false" aria-controls="tp"><span class="toggle-mark">◷</span><span id="toggleLabel">時刻を指定して比較</span><span class="toggle-chevron">⌃</span></button>
 </div>
 
-<script src="script.js"></script>
+<script src="script.js?v=20"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js?v=20", { updateViaCache: "none" })
+      .then(registration => registration.update())
+      .catch(error => console.warn("Service worker registration failed:", error));
+  });
+}
+</script>
 </body>
 </html>
