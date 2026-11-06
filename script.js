@@ -84,6 +84,59 @@ async function syncApiClock(){
 const save=()=>{LS.set('wc-zones',zones);LS.set('wc-sel',selected);LS.set('wc-base',base);LS.set('wc-instant',inst)};
 const list=$('#list');
 
+/* ---------- カード背景色 ---------- */
+const cardColors=[
+  ['ミッドナイト','#0a1538'],['インク','#172554'],['オーシャン','#123b5d'],['ティール','#104b4b'],
+  ['フォレスト','#17452f'],['オリーブ','#45451d'],['アンバー','#63400e'],['テラコッタ','#66372c'],
+  ['ワイン','#582b40'],['プラム','#452b63'],['ラベンダー','#dcd4f5'],['スカイ','#cfe8fa'],
+  ['ミント','#ccebdc'],['セージ','#dce8d2'],['レモン','#f4e8a7'],['ピーチ','#f6d4c5'],
+  ['ローズ','#f1d1dc'],['ストーン','#dedbd5']
+];
+let cardColor=LS.get('wc-card-color');
+if(!/^#[0-9a-f]{6}$/i.test(cardColor||''))cardColor=null;
+const paletteToggle=$('#paletteToggle'),palettePanel=$('#palettePanel'),paletteGrid=$('#paletteGrid'),paletteReset=$('#paletteReset');
+function applyCardColor(card){
+  if(!cardColor){['--card-bg','--card-fg','--card-muted','--card-border','--card-rel-bg'].forEach(v=>card.style.removeProperty(v));return}
+  const hex=cardColor.slice(1),r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
+  const linear=[r,g,b].map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
+  const light=.2126*linear[0]+.7152*linear[1]+.0722*linear[2]>.42;
+  const fg=light?'#172033':'#ffffff';
+  card.style.setProperty('--card-bg',cardColor);
+  card.style.setProperty('--card-fg',fg);
+  card.style.setProperty('--card-muted',light?'rgba(23,32,51,.76)':'rgba(255,255,255,.78)');
+  card.style.setProperty('--card-border',light?'rgba(23,32,51,.32)':'rgba(255,255,255,.42)');
+  card.style.setProperty('--card-rel-bg',light?'rgba(23,32,51,.09)':'rgba(0,0,0,.18)');
+}
+function renderPalette(){
+  paletteGrid.innerHTML='';
+  cardColors.forEach(([name,color])=>{
+    const button=document.createElement('button');button.type='button';button.className='palette-swatch';
+    button.style.setProperty('--swatch',color);button.title=name;button.setAttribute('aria-label',name);button.setAttribute('aria-pressed',String(cardColor===color));
+    button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+    paletteGrid.appendChild(button);
+  });
+  paletteReset.setAttribute('aria-pressed',String(!cardColor));
+  paletteReset.classList.toggle('active',!cardColor);
+}
+function setCardColor(color){
+  cardColor=color;LS.set('wc-card-color',color);
+  list.querySelectorAll('.card').forEach(applyCardColor);renderPalette();
+}
+renderPalette();
+paletteToggle.addEventListener('click',()=>{
+  const open=!palettePanel.classList.contains('open');palettePanel.classList.toggle('open',open);
+  palettePanel.setAttribute('aria-hidden',String(!open));paletteToggle.setAttribute('aria-expanded',String(open));
+});
+paletteGrid.addEventListener('click',e=>{
+  const swatch=e.target.closest('.palette-swatch');if(!swatch)return;
+  setCardColor(swatch.style.getPropertyValue('--swatch'));palettePanel.classList.remove('open');palettePanel.setAttribute('aria-hidden','true');paletteToggle.setAttribute('aria-expanded','false');
+});
+$('#paletteReset').addEventListener('click',()=>setCardColor(null));
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('.palette-wrap')){palettePanel.classList.remove('open');palettePanel.setAttribute('aria-hidden','true');paletteToggle.setAttribute('aria-expanded','false')}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&palettePanel.classList.contains('open')){palettePanel.classList.remove('open');palettePanel.setAttribute('aria-hidden','true');paletteToggle.setAttribute('aria-expanded','false');paletteToggle.focus()}});
+
 /* ---------- カード ---------- */
 function makeCard(id){
   const el=document.createElement('div');
@@ -94,6 +147,7 @@ function makeCard(id){
   <div class="bot"><span class="date"></span><span class="rel"></span>${ICON_GRIP}</div>`;
   el.querySelector('h2').textContent=nameOf(id);
   el.querySelector('p').textContent=id+(longName(id)?' ・ '+longName(id):'');
+  applyCardColor(el);
   return el;
 }
 function updateCard(el,now,lday){
@@ -450,7 +504,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=19", {
+      const registration = await navigator.serviceWorker.register("./sw.js?v=20", {
         scope: "./",
         updateViaCache: "none"
       });

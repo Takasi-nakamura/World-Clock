@@ -157,6 +157,109 @@ h1 {
   background: var(--container);
 }
 
+.bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.palette-wrap {
+  position: relative;
+}
+
+.palette-panel {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(280px, calc(100vw - 32px));
+  padding: 14px;
+  border: 1px solid var(--outline);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px) scale(.98);
+  transform-origin: top right;
+  transition: opacity .18s, transform .2s, visibility .18s;
+}
+
+.palette-panel.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+
+.palette-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 2px 12px;
+  font-size: 14px;
+}
+
+.palette-reset {
+  padding: 6px 9px;
+  border-radius: 12px;
+  color: var(--on-var);
+  font-size: 12px;
+}
+
+.palette-reset:hover,
+.palette-reset.active {
+  background: var(--container-hi);
+  color: var(--on);
+}
+
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 9px;
+}
+
+.palette-swatch {
+  width: 34px;
+  height: 34px;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--swatch);
+  border: 2px solid color-mix(in srgb, var(--on) 22%, transparent);
+  transition: transform .15s, box-shadow .15s;
+}
+
+.palette-swatch:hover,
+.palette-swatch:focus-visible {
+  transform: scale(1.12);
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.palette-swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary);
+}
+
+.palette-swatch svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .8));
+  opacity: 0;
+}
+
+.palette-swatch[aria-pressed="true"] svg {
+  opacity: 1;
+}
+
 .pd-wrap {
   position: relative;
 }
@@ -382,7 +485,7 @@ h1 {
 
 /* 時間帯を問わずカードは黒地に白文字 */
 .card[data-phase] {
-  --card-bg: #000;
+  --card-bg: #0a1538;
   --card-fg: #fff;
   --card-muted: #d0d0d0;
   --card-border: #ffffff;
