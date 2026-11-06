@@ -447,24 +447,3 @@ setInterval(syncApiClock,300000);
 window.addEventListener('online',syncApiClock);
 requestAnimationFrame(()=>{refresh()});
 })();
-
-/* 強制アップデート: SWスクリプト自体もバージョン付きURLで取得 */
-if ("serviceWorker" in navigator) {
-  let refreshing = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (refreshing) return;
-    refreshing = true;
-    window.location.reload();
-  });
-  window.addEventListener("load", async () => {
-    try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=19", {
-        scope: "./",
-        updateViaCache: "none"
-      });
-      await registration.update();
-    } catch (error) {
-      console.error("Service worker update failed:", error);
-    }
-  });
-}
