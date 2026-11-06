@@ -1,6 +1,14 @@
 (function(){
 const $=s=>document.querySelector(s);
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const STRINGS={
+  ja:{app:'世界時計',palette:'カードの背景色',paletteTitle:'カードの色',reset:'標準に戻す',theme:'テーマ切り替え',selectedZone:'選択中のタイムゾーン',search:'都市・地域・UTC+9 で検索',time:'時刻を指定',reference:'この時刻の基準',live:'リアルタイム',returnNow:'いまに戻す',previousDay:'前の日',nextDay:'次の日',chooseTime:'時刻を選択',hour:'時',minute:'分',hourBack:'1時間戻す',hourForward:'1時間進める',minuteBack:'1分戻す',minuteForward:'1分進める',pin:'ピン留め',unpin:'ピン留めを解除',noResults:'見つかりませんでした',remove:'削除',reorder:'カードを長押ししてドラッグすると並べ替えできます',empty:'上のプルダウンからタイムゾーンを追加してください',toggle:'時刻を指定して比較',close:'時刻比較を閉じる',morning:'朝',day:'昼',night:'夜',today:'今日',tomorrow:'明日',yesterday:'昨日',sameDay:'同じ日',base:'基準',next:'翌日',previous:'前日',daysAfter:n=>`${n}日後`,daysBefore:n=>`${n}日前`,noon:'正午',dateYear:y=>`${y}年`},
+  en:{app:'World Clock',palette:'Card background color',paletteTitle:'Card colors',reset:'Reset',theme:'Toggle theme',selectedZone:'Selected time zone',search:'Search city, region, or UTC offset',time:'Choose a time',reference:'Time based on',live:'Live',returnNow:'Return to now',previousDay:'Previous day',nextDay:'Next day',chooseTime:'Choose a time',hour:'Hour',minute:'Minute',hourBack:'Back one hour',hourForward:'Forward one hour',minuteBack:'Back one minute',minuteForward:'Forward one minute',pin:'Pin time zone',unpin:'Unpin time zone',noResults:'No results found',remove:'Remove',reorder:'Press and drag a card to reorder',empty:'Add a time zone from the menu above',toggle:'Compare a chosen time',close:'Close time comparison',morning:'Morning',day:'Day',night:'Night',today:'Today',tomorrow:'Tomorrow',yesterday:'Yesterday',sameDay:'Same day',base:'Base',next:'Next day',previous:'Previous day',daysAfter:n=>`${n} days later`,daysBefore:n=>`${n} days earlier`,noon:'Noon',dateYear:y=>String(y)}
+};
+const detectLanguage=()=>{for(const value of [...(navigator.languages||[]),navigator.language||'']){const code=value.toLowerCase();if(code.startsWith('ja'))return'ja';if(code.startsWith('en'))return'en'}return'en'};
+let language=LS.get('wc-language')==='ja'||LS.get('wc-language')==='en'?LS.get('wc-language'):detectLanguage();
+const locale=()=>language==='ja'?'ja-JP':'en-US';
+const t=(key,...args)=>{const value=STRINGS[language][key];return typeof value==='function'?value(...args):(value||STRINGS.en[key]||key)};
 const ICON_X='<svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
 const ICON_GRIP='<svg class="grip" viewBox="0 0 24 24"><path d="M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>';
 
@@ -16,7 +24,7 @@ EXTRA_ZONES.forEach(id=>{try{new Intl.DateTimeFormat('en',{timeZone:id});if(!ALL
 const JA={Calcutta:'チェンナイ',Kolkata:'チェンナイ',Tokyo:'東京',Seoul:'ソウル',Shanghai:'上海',Hong_Kong:'香港',Taipei:'台北',Singapore:'シンガポール',Bangkok:'バンコク',Dubai:'ドバイ',Moscow:'モスクワ',London:'ロンドン',Paris:'パリ',Berlin:'ミュンヘン',Rome:'ローマ',Madrid:'マドリード',Cairo:'カイロ',Johannesburg:'ヨハネスブルグ',New_York:'ニューヨーク',Chicago:'オースティン',Denver:'デンバー',Phoenix:'フェニックス',Los_Angeles:'サンフランシスコ',Karachi:'イスラマバード',Honolulu:'ホノルル',Anchorage:'アンカレッジ',Sao_Paulo:'サンパウロ',Sydney:'シドニー',Auckland:'オークランド',Toronto:'トロント',Mexico_City:'メキシコシティ',Istanbul:'イスタンブール',Jakarta:'ジャカルタ',Manila:'マニラ',Tehran:'テヘラン',Lagos:'ラゴス',Nairobi:'ナイロビ',Vancouver:'バンクーバー',Delhi:'デリー',Mumbai:'ムンバイ',Ho_Chi_Minh:'ホーチミン',Kuala_Lumpur:'クアラルンプール',Riyadh:'リヤド',Doha:'ドーハ',Jerusalem:'エルサレム',Athens:'アテネ',Amsterdam:'アムステルダム',Stockholm:'ストックホルム',Zurich:'チューリッヒ',Brussels:'ブリュッセル',Lisbon:'リスボン',Dublin:'ダブリン',Prague:'プラハ',Warsaw:'ワルシャワ',Helsinki:'ヘルシンキ',Bangui:'バンギ',Accra:'アクラ',Casablanca:'カサブランカ',Perth:'パース',Melbourne:'メルボルン',Brisbane:'ブリスベン',Adelaide:'アデレード',Auckland:'オークランド',Fiji:'フィジー',UTC:'協定世界時'};
 const COUNTRY={ 'Asia/Kolkata':['インド','India','インド標準時','ニューデリー','ムンバイ'], 'Asia/Calcutta':['インド','India','インド標準時','ニューデリー','ムンバイ'], 'Asia/Singapore':['シンガポール','Singapore'], 'Asia/Tokyo':['日本','Japan'], 'Asia/Seoul':['韓国','大韓民国','South Korea'], 'Asia/Shanghai':['中国','China'], 'Asia/Hong_Kong':['香港','Hong Kong'], 'Asia/Taipei':['台湾','Taiwan'], 'Asia/Bangkok':['タイ','Thailand'], 'Asia/Jakarta':['インドネシア','Indonesia'], 'Asia/Manila':['フィリピン','Philippines'], 'Asia/Kuala_Lumpur':['マレーシア','Malaysia'], 'Asia/Dubai':['アラブ首長国連邦','UAE','ドバイ'], 'Asia/Karachi':['パキスタン','Pakistan'], 'Asia/Dhaka':['バングラデシュ','Bangladesh'], 'Asia/Kathmandu':['ネパール','Nepal'], 'Asia/Colombo':['スリランカ','Sri Lanka'], 'Asia/Ho_Chi_Minh':['ベトナム','Vietnam'], 'Asia/Riyadh':['サウジアラビア','Saudi Arabia'], 'Asia/Jerusalem':['イスラエル','Israel'], 'Europe/London':['イギリス','英国','UK','United Kingdom'], 'Europe/Paris':['フランス','France'], 'Europe/Berlin':['ドイツ','Germany'], 'Europe/Rome':['イタリア','Italy'], 'Europe/Madrid':['スペイン','Spain'], 'Europe/Amsterdam':['オランダ','Netherlands'], 'Europe/Moscow':['ロシア','Russia'], 'Europe/Istanbul':['トルコ','Türkiye','Turkey'], 'Europe/Dublin':['アイルランド','Ireland'], 'Europe/Zurich':['スイス','Switzerland'], 'Europe/Stockholm':['スウェーデン','Sweden'], 'Europe/Athens':['ギリシャ','Greece'], 'Europe/Lisbon':['ポルトガル','Portugal'], 'America/New_York':['アメリカ','米国','USA','United States','ニューヨーク'], 'America/Los_Angeles':['アメリカ','米国','USA','United States','ロサンゼルス'], 'America/Chicago':['アメリカ','米国','USA','United States','シカゴ'], 'America/Toronto':['カナダ','Canada'], 'America/Vancouver':['カナダ','Canada','バンクーバー'], 'America/Mexico_City':['メキシコ','Mexico'], 'America/Sao_Paulo':['ブラジル','Brazil'], 'Australia/Sydney':['オーストラリア','豪州','Australia'], 'Australia/Perth':['オーストラリア','豪州','Australia'], 'Pacific/Auckland':['ニュージーランド','New Zealand'], 'Africa/Cairo':['エジプト','Egypt'], 'Africa/Johannesburg':['南アフリカ','South Africa'], 'Africa/Lagos':['ナイジェリア','Nigeria'], 'Africa/Nairobi':['ケニア','Kenya'] };
 const cityOf=id=>id.split('/').pop();
-const nameOf=id=>JA[cityOf(id)]||cityOf(id).replace(/_/g,' ');
+const nameOf=id=>language==='ja'?(JA[cityOf(id)]||cityOf(id).replace(/_/g,' ')):cityOf(id).replace(/_/g,' ');
 const countryAliases=id=>COUNTRY[id]||[];
 const placeName=id=>countryAliases(id).length?nameOf(id)+' · '+countryAliases(id)[0]:nameOf(id);
 const LOCAL=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
@@ -25,9 +33,9 @@ if(!ALL.includes(LOCAL))ALL.push(LOCAL);
 const fc={};
 function F(id){
   return fc[id]||(fc[id]={
-    t:new Intl.DateTimeFormat('ja-JP',{timeZone:id,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',weekday:'long',hour:'2-digit',minute:'2-digit',second:'2-digit'}),
+    t:new Intl.DateTimeFormat(locale(),{timeZone:id,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',weekday:'long',hour:'2-digit',minute:'2-digit',second:'2-digit'}),
     o:new Intl.DateTimeFormat('en-US',{timeZone:id,timeZoneName:'shortOffset'}),
-    n:new Intl.DateTimeFormat('ja-JP',{timeZone:id,timeZoneName:'long'})});
+    n:new Intl.DateTimeFormat(locale(),{timeZone:id,timeZoneName:'long'})});
 }
 const part=(ps,t)=>(ps.find(p=>p.type===t)||{}).value||'';
 function offset(id,d){
@@ -38,7 +46,7 @@ function read(id,d){
   const ps=F(id).t.formatToParts(d);
   const y=+part(ps,'year'),m=+part(ps,'month'),da=+part(ps,'day');
   return{hm:part(ps,'hour')+':'+part(ps,'minute'),ss:':'+part(ps,'second'),
-    date:`${y}年${m}月${da}日 ${part(ps,'weekday')}`,day:Date.UTC(y,m-1,da)/864e5};
+    date:new Intl.DateTimeFormat(locale(),{timeZone:id,year:'numeric',month:'short',day:'numeric',weekday:'long'}).format(d),day:Date.UTC(y,m-1,da)/864e5};
 }
 
 /* ---------- 状態 ---------- */
@@ -111,7 +119,7 @@ function renderPalette(){
   paletteGrid.innerHTML='';
   cardColors.forEach(([name,color])=>{
     const button=document.createElement('button');button.type='button';button.className='palette-swatch';
-    button.style.setProperty('--swatch',color);button.title=name;button.setAttribute('aria-label',name);button.setAttribute('aria-pressed',String(cardColor===color));
+    const englishColors=['Midnight','Ink','Ocean','Teal','Forest','Olive','Amber','Terracotta','Wine','Plum','Lavender','Sky','Mint','Sage','Lemon','Peach','Rose','Stone'];const label=language==='ja'?name:englishColors[cardColors.findIndex(item=>item[1]===color)];button.style.setProperty('--swatch',color);button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(cardColor===color));
     button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
     paletteGrid.appendChild(button);
   });
@@ -141,12 +149,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&palettePanel.classL
 function makeCard(id){
   const el=document.createElement('div');
   el.className='card';el.dataset.id=id;
-  el.innerHTML=`<div class="top"><div class="ttl"><h2></h2><p></p></div><span class="chip"></span><button class="rm" aria-label="削除">${ICON_X}</button></div>
+  el.innerHTML=`<div class="top"><div class="ttl"><h2></h2><p></p></div><span class="chip"></span><button class="rm" aria-label="${t('remove')}">${ICON_X}</button></div>
   <div class="time"><span class="hm"></span><span class="ss"></span></div>
   <span class="phase-label" aria-hidden="true"></span>
   <div class="bot"><span class="date"></span><span class="rel"></span>${ICON_GRIP}</div>`;
   el.querySelector('h2').textContent=nameOf(id);
-  el.querySelector('p').textContent=id+(longName(id)?' ・ '+longName(id):'');
+  el.querySelector('p').textContent=id+(longName(id)?(language==='ja'?' ・ ':' · ')+longName(id):'');
   applyCardColor(el);
   return el;
 }
@@ -157,9 +165,9 @@ function updateCard(el,now,lday){
   el.dataset.phase=phase;
   const q=s=>el.querySelector(s);
   const phaseUI={
-    morning:{label:'朝',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 14a7 7 0 0 1 14 0M12 2v3M4.93 4.93l2.12 2.12M19.07 4.93l-2.12 2.12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'},
-    day:{label:'昼',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'},
-    night:{label:'夜',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m17 3 .6 1.4L19 5l-1.4.6L17 7l-.6-1.4L15 5l1.4-.6L17 3Z" fill="currentColor"/></svg>'}
+    morning:{label:t('morning'),icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 14a7 7 0 0 1 14 0M12 2v3M4.93 4.93l2.12 2.12M19.07 4.93l-2.12 2.12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'},
+    day:{label:t('day'),icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'},
+    night:{label:t('night'),icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m17 3 .6 1.4L19 5l-1.4.6L17 7l-.6-1.4L15 5l1.4-.6L17 3Z" fill="currentColor"/></svg>'}
   }[phase];
   q('.phase-label').innerHTML=phaseUI.icon+'<span>'+phaseUI.label+'</span>';
   q('.phase-label').setAttribute('aria-label',phaseUI.label);
@@ -167,8 +175,8 @@ function updateCard(el,now,lday){
   const ss=inst==null?r.ss:'';if(q('.ss').textContent!==ss)q('.ss').textContent=ss;
   if(q('.date').textContent!==r.date)q('.date').textContent=r.date;
   const diff=r.day-lday;
-  const rl=inst==null?(diff===0?'今日':diff===1?'明日':diff===-1?'昨日':diff>0?diff+'日後':-diff+'日前')
-    :(id===base?'基準':diff===0?'同じ日':diff===1?'翌日':diff===-1?'前日':diff>0?diff+'日後':-diff+'日前');
+  const rl=inst==null?(diff===0?t('today'):diff===1?t('tomorrow'):diff===-1?t('yesterday'):diff>0?t('daysAfter',diff):t('daysBefore',-diff))
+    :(id===base?t('base'):diff===0?t('sameDay'):diff===1?t('next'):diff===-1?t('previous'):diff>0?t('daysAfter',diff):t('daysBefore',-diff));
   if(q('.rel').textContent!==rl)q('.rel').textContent=rl;
   const o=offset(id,now);if(q('.chip').textContent!==o)q('.chip').textContent=o;
 }
@@ -184,7 +192,7 @@ function mark(){
 }
 function render(){
   list.innerHTML='';zones.forEach(z=>list.appendChild(makeCard(z)));mark();
-  if(!zones.length)list.innerHTML='<div class="none">上のプルダウンからタイムゾーンを追加してください</div>';
+  if(!zones.length)list.innerHTML=`<div class="none">${t('empty')}</div>`;
   refresh();
 }
 
@@ -219,7 +227,7 @@ function removeZone(el){
   if(selected===id)selected=zones[0]||LOCAL;
   el.classList.add('leaving');
   setTimeout(()=>{flip(()=>el.remove());mark();
-    if(!zones.length)list.innerHTML='<div class="none">上のプルダウンからタイムゾーンを追加してください</div>';save()},230);
+    if(!zones.length)list.innerHTML=`<div class="none">${t('empty')}</div>`;save()},230);
 }
 list.addEventListener('click',e=>{
   const rm=e.target.closest('.rm');if(rm){removeZone(rm.closest('.card'));return}
@@ -302,15 +310,15 @@ function picker(c){
     const s=q.value.trim().toLowerCase();
     const rows=built.filter(b=>!s||b.key.includes(s)).sort((a,b)=>{const ai=pinnedZones.indexOf(a.id),bi=pinnedZones.indexOf(b.id);if(ai>=0&&bi>=0)return ai-bi;if(ai>=0)return -1;if(bi>=0)return 1;return 0});
     opts.innerHTML='';
-    if(!rows.length){opts.innerHTML='<div class="empty">見つかりませんでした</div>';return}
+    if(!rows.length){opts.innerHTML=`<div class="empty">${t('noResults')}</div>`;return}
     const frag=document.createDocumentFragment();
     rows.forEach(b=>{
       const o=document.createElement('div');o.className='opt'+(c.isOn(b.id)?' on':'');o.setAttribute('role','option');o.tabIndex=0;o.dataset.id=b.id;
-      o.innerHTML='<span class="t"><b></b><span></span></span><span class="o"></span><button type="button" class="pin-btn" aria-label="ピン留め"></button>';
+      o.innerHTML=`<span class="t"><b></b><span></span></span><span class="o"></span><button type="button" class="pin-btn" aria-label="${t('pin')}"></button>`;
       const pin=o.querySelector('.pin-btn');
       const pinned=pinnedZones.includes(b.id);
       pin.classList.toggle('pinned',pinned);pin.setAttribute('aria-pressed',String(pinned));
-      pin.setAttribute('aria-label',pinned?'ピン留めを解除':'ピン留め');pin.textContent=pinned?'★':'☆';
+      pin.setAttribute('aria-label',pinned?t('unpin'):t('pin'));pin.textContent=pinned?'★':'☆';
       o.querySelector('b').textContent=placeName(b.id);
       o.querySelector('.t span').textContent=b.id;
       o.querySelector('.o').textContent=b.off;
@@ -339,7 +347,7 @@ picker({btn:'#pd2',panel:'#panel2',opts:'#opts2',q:'#q2',center:true,isOn:id=>id
 
 /* ---------- 時刻指定 ---------- */
 const WD='日月火水木金土';
-const tp=$('#tp'),wh=$('#wh'),wm=$('#wm'),liveBtn=$('#live'),presets=$('#presets'),timeToggle=$('#timeToggle');
+const tp=$('#tp'),hourInput=$('#hourInput'),minuteInput=$('#minuteInput'),liveBtn=$('#live'),presets=$('#presets'),timeToggle=$('#timeToggle');
 function wall(id,d){
   const ps=F(id).t.formatToParts(d);
   return{y:+part(ps,'year'),mo:+part(ps,'month'),d:+part(ps,'day'),h:+part(ps,'hour')%24,mi:+part(ps,'minute'),s:+part(ps,'second')};
@@ -374,95 +382,46 @@ function toInstant(id,y,mo,d,h,mi){
   return t;
 }
 function setFixed(o){
-  const w=wall(base,getNow());
+  const w=wall(base,inst==null?getNow():new Date(inst));
   const day=new Date(Date.UTC(w.y,w.mo-1,w.d+(o.dd||0)));
   inst=toInstant(base,day.getUTCFullYear(),day.getUTCMonth()+1,day.getUTCDate(),o.h==null?w.h:o.h,o.mi==null?w.mi:o.mi);
   LS.set("wc-instant",inst);
   refresh();
 }
-function buildWheel(el,n,key){
-  const track=el.querySelector('.wheel-track'),f=document.createDocumentFragment();
-  for(let cycle=0;cycle<5;cycle++)for(let i=0;i<n;i++){
-    const item=document.createElement('div');
-    item.className='wheel-item';item.textContent=String(i).padStart(2,'0');
-    item.dataset.value=i;item.setAttribute('aria-label',key==='h'?i+'時':i+'分');
-    item.setAttribute('role','option');f.appendChild(item);
-  }
-  track.appendChild(f);
+function commitTimeInput(input,field){
+  const max=field==='h'?23:59;
+  if(input.value==='')return;
+  const value=Math.max(0,Math.min(max,Math.trunc(Number(input.value))));
+  input.value=String(value).padStart(2,'0');
+  const current=wall(base,inst==null?getNow():new Date(inst));
+  setFixed(field==='h'?{h:value,mi:current.mi}:{h:current.h,mi:value});
 }
-buildWheel(wh,24,'h');buildWheel(wm,60,'mi');
-const wheelValues={wh:null,wm:null};
-const wheelScrollTimers=new WeakMap();
-function centerWheel(el,value,force=false){
-  const key=el.id,n=key==='wh'?24:60;
-  if(!force&&wheelValues[key]===value){
-    const selected=el.querySelector('.wheel-item.cur');
-    if(selected)return;
-  }
-  wheelValues[key]=value;
-  const item=el.children[0].children[n*2+value];
-  if(item){
-    const delta=item.getBoundingClientRect().left+item.offsetWidth/2-(el.getBoundingClientRect().left+el.clientWidth/2);
-    el.scrollTo({left:el.scrollLeft+delta,behavior:force?'auto':'smooth'});
-  }
-  requestAnimationFrame(()=>{
-    const center=el.getBoundingClientRect().left+el.clientWidth/2;
-    let nearest=null,dist=Infinity;
-    el.querySelectorAll('.wheel-item').forEach(node=>{
-      const d=Math.abs(node.getBoundingClientRect().left+node.offsetWidth/2-center);
-      if(d<dist){dist=d;nearest=node}
-    });
-    el.querySelectorAll('.wheel-item').forEach(node=>node.classList.toggle('cur',node===nearest));
-  });
-}
-function syncWheelSelection(el){
-  const center=el.getBoundingClientRect().left+el.clientWidth/2;
-  let nearest=null,dist=Infinity;
-  el.querySelectorAll('.wheel-item').forEach(item=>{
-    const d=Math.abs(item.getBoundingClientRect().left+item.offsetWidth/2-center);
-    if(d<dist){dist=d;nearest=item}
-  });
-  if(!nearest)return;
-  const value=Number(nearest.dataset.value);
-  el.querySelectorAll('.wheel-item').forEach(item=>item.classList.toggle('cur',item===nearest));
-  const current=wall(base,getNow());
-  if(el===wh&&current.h!==value)setFixed({h:value});
-  if(el===wm&&current.mi!==value)setFixed({mi:value});
-  // 端に近づいたら中央の周回へ戻して、無限スクロールのように使えるようにする
-  const nodes=[...el.querySelectorAll('.wheel-item')],idx=nodes.indexOf(nearest),n=el===wh?24:60;
-  if(idx<n+2||idx>=n*4-2){
-    wheelValues[el.id]=null;
-    requestAnimationFrame(()=>centerWheel(el,value,true));
-  }
-}
-[wh,wm].forEach(el=>{
-  el.addEventListener('scroll',()=>{
-    clearTimeout(wheelScrollTimers.get(el));
-    wheelScrollTimers.set(el,setTimeout(()=>syncWheelSelection(el),90));
-  },{passive:true});
-  el.addEventListener('keydown',e=>{
-    if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
-    e.preventDefault();const n=el===wh?24:60;
-    const current=Number(el.querySelector('.wheel-item.cur')?.dataset.value||0);
-    const next=(current+(e.key==='ArrowLeft'?-1:1)+n)%n;
-    setFixed(el===wh?{h:next}:{mi:next});
-  });
+[hourInput,minuteInput].forEach((input,i)=>{
+  const field=i===0?'h':'mi';
+  input.addEventListener('change',()=>commitTimeInput(input,field));
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commitTimeInput(input,field);input.blur()}});
 });
-timeToggle.addEventListener('click',()=>{
+tp.addEventListener('click',e=>{
+  const button=e.target.closest('[data-time][data-step]');if(!button)return;
+  const current=wall(base,inst==null?getNow():new Date(inst));
+  const field=button.dataset.time,step=Number(button.dataset.step);
+  if(field==='hour')setFixed({h:(current.h+step+24)%24,mi:current.mi});
+  else setFixed({h:current.h,mi:(current.mi+step+60)%60});
+});timeToggle.addEventListener('click',()=>{
   const open=!tp.classList.contains('open');
   tp.classList.toggle('open',open);
   timeToggle.setAttribute('aria-expanded',String(open));
   document.body.classList.toggle('time-open',open);
-  $('#toggleLabel').textContent=open?'時刻比較を閉じる':'時刻を指定して比較';
+  $('#toggleLabel').textContent=open?t('close'):t('toggle');
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tp.classList.contains('open')){
   tp.classList.remove('open');timeToggle.setAttribute('aria-expanded','false');
-  document.body.classList.remove('time-open');$('#toggleLabel').textContent='時刻を指定して比較';
+  document.body.classList.remove('time-open');$('#toggleLabel').textContent=t('toggle');
 }});
 document.addEventListener('pointerdown',e=>{
   if(tp.classList.contains('open')&&!tp.contains(e.target)&&!timeToggle.contains(e.target)){
     tp.classList.remove('open');timeToggle.setAttribute('aria-expanded','false');
-    document.body.classList.remove('time-open');$('#toggleLabel').textContent='時刻を指定して比較';
+    document.body.classList.remove('time-open');$('#toggleLabel').textContent=t('toggle');
   }
 });
 [6,9,12,15,18,21].forEach(h=>{
@@ -477,25 +436,42 @@ function syncTP(d){
   const w=wall(base,d),fixed=inst!=null;
   tp.classList.toggle('fixed',fixed);
   liveBtn.classList.toggle('on',!fixed);
-  setText(liveBtn,fixed?'いまに戻す':'リアルタイム');
+  setText(liveBtn,fixed?t('returnNow'):t('live'));
   setText($('#pd2v'),nameOf(base)+'  '+offset(base,d));
-  centerWheel(wh,w.h);centerWheel(wm,w.mi);
+  if(document.activeElement!==hourInput)hourInput.value=String(w.h).padStart(2,'0');
+  if(document.activeElement!==minuteInput)minuteInput.value=String(w.mi).padStart(2,'0');
   const wd=new Date(Date.UTC(w.y,w.mo-1,w.d)).getUTCDay();
-  setText($('#dl'),`${w.mo}月${w.d}日（${WD[wd]}）`);
-  const t=wall(base,new Date()),dd=Math.round((Date.UTC(w.y,w.mo-1,w.d)-Date.UTC(t.y,t.mo-1,t.d))/864e5);
-  setText($('#dls'),dd===0?'今日':dd===1?'明日':dd===-1?'昨日':`${w.y}年`);
+  setText($('#dl'),new Intl.DateTimeFormat(locale(),{timeZone:base,month:'short',day:'numeric',weekday:'short'}).format(d));
+  const todayWall=wall(base,new Date()),dd=Math.round((Date.UTC(w.y,w.mo-1,w.d)-Date.UTC(todayWall.y,todayWall.mo-1,todayWall.d))/864e5);
+  setText($('#dls'),dd===0?t('today'):dd===1?t('tomorrow'):dd===-1?t('yesterday'):t('dateYear',w.y));
   presets.querySelectorAll('.pre').forEach(b=>b.classList.toggle('on',fixed&&w.mi===0&&w.h===+b.dataset.h));
 }
 
 /* ---------- 朝・昼・夜の背景 ---------- */
 const root=document.documentElement;
 const th=LS.get('wc-theme');if(th)root.dataset.theme=th;
+function applyLanguage(){
+  $('#language').value=language;root.lang=language==='ja'?'ja':'en';document.title=t('app');
+  $('.h1').textContent=t('app');$('#paletteToggle').setAttribute('aria-label',t('palette'));$('#palettePanel').setAttribute('aria-label',t('palette'));$('#paletteGrid').setAttribute('aria-label',language==='ja'?'色の候補':'Color options');document.querySelector('.language-wrap').setAttribute('aria-label',language==='ja'?'表示言語':'Display language');$('#language').setAttribute('aria-label',language==='ja'?'表示言語':'Display language');
+  $('.palette-heading b').textContent=t('paletteTitle');$('#paletteReset').textContent=t('reset');$('#theme').setAttribute('aria-label',t('theme'));
+  $('#pd .lbl small').textContent=t('selectedZone');$('#q').placeholder=t('search');$('#tp').setAttribute('aria-label',t('time'));
+  $('#pd2 .lbl small').textContent=t('reference');$('#q2').placeholder=t('search');$('#live').textContent=inst==null?t('live'):t('returnNow');
+  $('#dprev').setAttribute('aria-label',t('previousDay'));$('#dnext').setAttribute('aria-label',t('nextDay'));$('.time-chooser').setAttribute('aria-label',t('chooseTime'));
+  $('#hourInput').setAttribute('aria-label',t('hour'));$('#minuteInput').setAttribute('aria-label',t('minute'));
+  document.querySelector('[data-time="hour"][data-step="-1"]').setAttribute('aria-label',t('hourBack'));document.querySelector('[data-time="hour"][data-step="1"]').setAttribute('aria-label',t('hourForward'));
+  document.querySelector('[data-time="minute"][data-step="-1"]').setAttribute('aria-label',t('minuteBack'));document.querySelector('[data-time="minute"][data-step="1"]').setAttribute('aria-label',t('minuteForward'));
+  document.querySelector('label[for="hourInput"]').textContent=t('hour');document.querySelector('label[for="minuteInput"]').textContent=t('minute');
+  $('#toggleLabel').textContent=tp.classList.contains('open')?t('close'):t('toggle');$('.hint').textContent=t('reorder');
+  document.querySelectorAll('.panel.open').forEach(p=>{p.classList.remove('open');p.previousElementSibling?.setAttribute('aria-expanded','false')});
+  Object.keys(fc).forEach(k=>delete fc[k]);built=null;renderPalette();render();
+}
+$('#language').addEventListener('change',e=>{language=e.target.value==='ja'?'ja':'en';LS.set('wc-language',language);applyLanguage()});
 $('#theme').addEventListener('click',()=>{
   const cur=root.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
   const next=cur==='dark'?'light':'dark';root.dataset.theme=next;LS.set('wc-theme',next);
 });
 
-render();tick();
+applyLanguage();tick();
 syncApiClock();
 setInterval(syncApiClock,300000);
 window.addEventListener('online',syncApiClock);
@@ -512,7 +488,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=20", {
+      const registration = await navigator.serviceWorker.register("./sw.js?v=22", {
         scope: "./",
         updateViaCache: "none"
       });
