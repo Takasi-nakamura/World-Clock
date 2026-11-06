@@ -251,7 +251,7 @@ function picker(c){
     if(!rows.length){opts.innerHTML='<div class="empty">見つかりませんでした</div>';return}
     const frag=document.createDocumentFragment();
     rows.forEach(b=>{
-      const o=document.createElement('button');o.className='opt'+(c.isOn(b.id)?' on':'');o.setAttribute('role','option');o.dataset.id=b.id;
+      const o=document.createElement('div');o.className='opt'+(c.isOn(b.id)?' on':'');o.setAttribute('role','option');o.tabIndex=0;o.dataset.id=b.id;
       o.innerHTML='<span class="t"><b></b><span></span></span><span class="o"></span><button type="button" class="pin-btn" aria-label="ピン留め"></button>';
       const pin=o.querySelector('.pin-btn');
       const pinned=pinnedZones.includes(b.id);
@@ -273,6 +273,7 @@ function picker(c){
   function close(){panel.classList.remove('open');btn.setAttribute('aria-expanded','false');q.blur()}
   btn.addEventListener('click',()=>panel.classList.contains('open')?close():open());
   q.addEventListener('input',fill);
+  opts.addEventListener('keydown',e=>{if(e.target.closest('.pin-btn'))return;if(e.key!=='Enter'&&e.key!==' ')return;const o=e.target.closest('.opt');if(!o)return;e.preventDefault();c.onPick(o.dataset.id);close()});
   opts.addEventListener('click',e=>{const pin=e.target.closest('.pin-btn');if(pin){e.stopPropagation();const o=pin.closest('.opt'),id=o&&o.dataset.id;if(!id)return;const i=pinnedZones.indexOf(id);if(i>=0)pinnedZones.splice(i,1);else pinnedZones.push(id);savePinned();fill();return}const o=e.target.closest('.opt');if(!o)return;c.onPick(o.dataset.id);close()});
   document.addEventListener('pointerdown',e=>{if(panel.classList.contains('open')&&e.target.closest('.pd-wrap')!==wrap)close()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
