@@ -3,17 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+try {
+  const savedLanguage = JSON.parse(localStorage.getItem("wc-language"));
+  const preferredLanguage = (navigator.languages || [navigator.language || "en"])
+    .find(language => /^(ja|en)(-|$)/i.test(language)) || "en";
+  document.documentElement.lang = savedLanguage === "ja" || savedLanguage === "en"
+    ? savedLanguage : preferredLanguage.slice(0, 2).toLowerCase();
+} catch (_) {
+  document.documentElement.lang = "en";
+}
+</script>
 <title>世界時計</title>
-<meta name="theme-color" content="#05070D">
+<meta name="theme-color" content="#f5f6fa">
 <meta name="application-name" content="世界時計">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="世界時計">
-<link rel="manifest" href="./manifest.webmanifest?v=22">
-<link rel="icon" href="./icon.svg?v=22" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./icon.svg?v=22">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="manifest" href="./manifest.webmanifest?v=24">
+<link rel="icon" href="./icon.svg?v=24" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg?v=24">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
 <div class="wrap">
@@ -22,9 +32,9 @@
       <h1 class="h1">世界時計</h1>
       <div class="bar-actions">
         <div class="palette-wrap">
-          <button class="icon-btn" id="paletteToggle" aria-label="カードの背景色" aria-haspopup="true" aria-expanded="false" aria-controls="palettePanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2.2 2.2 0 0 0 1.6-3.7 1 1 0 0 1 .7-1.7H18a3 3 0 0 0 3-3c0-5.3-4-9.6-9-9.6Zm-4.8 9.2a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Zm2-4.1a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Zm5.1 0a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Zm3.5 4.1a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Z"/></svg></button>
-          <section class="palette-panel" id="palettePanel" aria-label="カードの背景色を選択" aria-hidden="true">
-            <div class="palette-heading"><b>カードの色</b><button class="palette-reset" id="paletteReset">標準に戻す</button></div>
+          <button class="icon-btn" id="paletteToggle" aria-label="背景色" aria-haspopup="true" aria-expanded="false" aria-controls="palettePanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2.2 2.2 0 0 0 1.6-3.7 1 1 0 0 1 .7-1.7H18a3 3 0 0 0 3-3c0-5.3-4-9.6-9-9.6Zm-4.8 9.2a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Zm2-4.1a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Zm5.1 0a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Zm3.5 4.1a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Z"/></svg></button>
+          <section class="palette-panel" id="palettePanel" aria-label="背景色を選択" aria-hidden="true">
+            <div class="palette-heading"><b>背景色</b><button class="palette-reset" id="paletteReset">標準に戻す</button></div>
             <div class="palette-grid" id="paletteGrid" role="group" aria-label="色の候補"></div>
           </section>
         </div>
@@ -48,6 +58,7 @@
     </div>
   </header>
   <section class="tp" id="tp" aria-label="時刻を指定">
+    <div class="tp-heading"><div><h2 id="tpTitle">時刻を比較</h2><p id="tpSubtitle">都市の現地時刻を確認</p></div><button type="button" class="tp-close" id="tpClose" aria-label="閉じる">×</button></div>
     <div class="tp-top">
       <div class="pd-wrap">
         <button class="pd" id="pd2" aria-haspopup="listbox" aria-expanded="false">
@@ -79,11 +90,11 @@
   <button class="time-toggle" id="timeToggle" aria-expanded="false" aria-controls="tp"><span class="toggle-mark">◷</span><span id="toggleLabel">時刻を指定して比較</span><span class="toggle-chevron">⌃</span></button>
 </div>
 
-<script src="script.js?v=22"></script>
+<script src="script.js?v=24"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js?v=22", { updateViaCache: "none" })
+    navigator.serviceWorker.register("./sw.js?v=24", { updateViaCache: "none" })
       .then(registration => registration.update())
       .catch(error => console.warn("Service worker registration failed:", error));
   });

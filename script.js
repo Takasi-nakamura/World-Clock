@@ -2,8 +2,8 @@
 const $=s=>document.querySelector(s);
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const STRINGS={
-  ja:{app:'世界時計',palette:'カードの背景色',paletteTitle:'カードの色',reset:'標準に戻す',theme:'テーマ切り替え',selectedZone:'選択中のタイムゾーン',search:'都市・地域・UTC+9 で検索',time:'時刻を指定',reference:'この時刻の基準',live:'リアルタイム',returnNow:'いまに戻す',previousDay:'前の日',nextDay:'次の日',chooseTime:'時刻を選択',hour:'時',minute:'分',hourBack:'1時間戻す',hourForward:'1時間進める',minuteBack:'1分戻す',minuteForward:'1分進める',pin:'ピン留め',unpin:'ピン留めを解除',noResults:'見つかりませんでした',remove:'削除',reorder:'カードを長押ししてドラッグすると並べ替えできます',empty:'上のプルダウンからタイムゾーンを追加してください',toggle:'時刻を指定して比較',close:'時刻比較を閉じる',morning:'朝',day:'昼',night:'夜',today:'今日',tomorrow:'明日',yesterday:'昨日',sameDay:'同じ日',base:'基準',next:'翌日',previous:'前日',daysAfter:n=>`${n}日後`,daysBefore:n=>`${n}日前`,noon:'正午',dateYear:y=>`${y}年`},
-  en:{app:'World Clock',palette:'Card background color',paletteTitle:'Card colors',reset:'Reset',theme:'Toggle theme',selectedZone:'Selected time zone',search:'Search city, region, or UTC offset',time:'Choose a time',reference:'Time based on',live:'Live',returnNow:'Return to now',previousDay:'Previous day',nextDay:'Next day',chooseTime:'Choose a time',hour:'Hour',minute:'Minute',hourBack:'Back one hour',hourForward:'Forward one hour',minuteBack:'Back one minute',minuteForward:'Forward one minute',pin:'Pin time zone',unpin:'Unpin time zone',noResults:'No results found',remove:'Remove',reorder:'Press and drag a card to reorder',empty:'Add a time zone from the menu above',toggle:'Compare a chosen time',close:'Close time comparison',morning:'Morning',day:'Day',night:'Night',today:'Today',tomorrow:'Tomorrow',yesterday:'Yesterday',sameDay:'Same day',base:'Base',next:'Next day',previous:'Previous day',daysAfter:n=>`${n} days later`,daysBefore:n=>`${n} days earlier`,noon:'Noon',dateYear:y=>String(y)}
+  ja:{app:'世界時計',palette:'背景色',paletteTitle:'背景色を選択',reset:'標準に戻す',theme:'テーマ切り替え',selectedZone:'選択中のタイムゾーン',search:'都市・地域・UTC+9 で検索',time:'時刻を指定',reference:'この時刻の基準',live:'リアルタイム',returnNow:'いまに戻す',previousDay:'前の日',nextDay:'次の日',chooseTime:'時刻を選択',hour:'時',minute:'分',hourBack:'1時間戻す',hourForward:'1時間進める',minuteBack:'1分戻す',minuteForward:'1分進める',pin:'ピン留め',unpin:'ピン留めを解除',noResults:'見つかりませんでした',remove:'削除',reorder:'カードを長押ししてドラッグすると並べ替えできます',empty:'上のプルダウンからタイムゾーンを追加してください',toggle:'時刻を指定して比較',close:'時刻比較を閉じる',morning:'朝',day:'昼',night:'夜',today:'今日',tomorrow:'明日',yesterday:'昨日',sameDay:'同じ日',base:'基準',next:'翌日',previous:'前日',daysAfter:n=>`${n}日後`,daysBefore:n=>`${n}日前`,noon:'正午',dateYear:y=>`${y}年`,compareTitle:'時刻を比較',compareHint:'都市の現地時刻を確認',closePanel:'閉じる'},
+  en:{app:'World Clock',palette:'Background color',paletteTitle:'Choose a background color',reset:'Reset',theme:'Toggle theme',selectedZone:'Selected time zone',search:'Search city, region, or UTC offset',time:'Choose a time',reference:'Time based on',live:'Live',returnNow:'Return to now',previousDay:'Previous day',nextDay:'Next day',chooseTime:'Choose a time',hour:'Hour',minute:'Minute',hourBack:'Back one hour',hourForward:'Forward one hour',minuteBack:'Back one minute',minuteForward:'Forward one minute',pin:'Pin time zone',unpin:'Unpin time zone',noResults:'No results found',remove:'Remove',reorder:'Press and drag a card to reorder',empty:'Add a time zone from the menu above',toggle:'Compare a chosen time',close:'Close time comparison',morning:'Morning',day:'Day',night:'Night',today:'Today',tomorrow:'Tomorrow',yesterday:'Yesterday',sameDay:'Same day',base:'Base',next:'Next day',previous:'Previous day',daysAfter:n=>`${n} days later`,daysBefore:n=>`${n} days earlier`,noon:'Noon',dateYear:y=>String(y),compareTitle:'Compare a time',compareHint:'See each city’s local time',closePanel:'Close'}
 };
 const detectLanguage=()=>{for(const value of [...(navigator.languages||[]),navigator.language||'']){const code=value.toLowerCase();if(code.startsWith('ja'))return'ja';if(code.startsWith('en'))return'en'}return'en'};
 let language=LS.get('wc-language')==='ja'||LS.get('wc-language')==='en'?LS.get('wc-language'):detectLanguage();
@@ -94,32 +94,30 @@ const list=$('#list');
 
 /* ---------- カード背景色 ---------- */
 const cardColors=[
-  ['ミッドナイト','#0a1538'],['インク','#172554'],['オーシャン','#123b5d'],['ティール','#104b4b'],
-  ['フォレスト','#17452f'],['オリーブ','#45451d'],['アンバー','#63400e'],['テラコッタ','#66372c'],
-  ['ワイン','#582b40'],['プラム','#452b63'],['ラベンダー','#dcd4f5'],['スカイ','#cfe8fa'],
-  ['ミント','#ccebdc'],['セージ','#dce8d2'],['レモン','#f4e8a7'],['ピーチ','#f6d4c5'],
-  ['ローズ','#f1d1dc'],['ストーン','#dedbd5']
+  ['チェリー','#b71c1c'],['ルビー','#c2185b'],['ベリー','#ad1457'],['パープル','#7b1fa2'],
+  ['インディゴ','#512da8'],['ブルー','#283593'],['コバルト','#1565c0'],['スカイ','#0277bd'],
+  ['ターコイズ','#00838f'],['ティール','#00695c'],['グリーン','#2e7d32'],['オリーブ','#558b2f'],
+  ['アンバー','#9a6700'],['オレンジ','#e65100'],['テラコッタ','#bf360c'],['ココア','#6d4c41'],
+  ['スレート','#455a64'],['グラファイト','#30343b']
 ];
-let cardColor=LS.get('wc-card-color');
+let cardColor=LS.get('wc-app-background')||LS.get('wc-card-color');
 if(!/^#[0-9a-f]{6}$/i.test(cardColor||''))cardColor=null;
 const paletteToggle=$('#paletteToggle'),palettePanel=$('#palettePanel'),paletteGrid=$('#paletteGrid'),paletteReset=$('#paletteReset');
-function applyCardColor(card){
-  if(!cardColor){['--card-bg','--card-fg','--card-muted','--card-border','--card-rel-bg'].forEach(v=>card.style.removeProperty(v));return}
-  const hex=cardColor.slice(1),r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
-  const linear=[r,g,b].map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
-  const light=.2126*linear[0]+.7152*linear[1]+.0722*linear[2]>.42;
-  const fg=light?'#172033':'#ffffff';
-  card.style.setProperty('--card-bg',cardColor);
-  card.style.setProperty('--card-fg',fg);
-  card.style.setProperty('--card-muted',light?'rgba(23,32,51,.76)':'rgba(255,255,255,.78)');
-  card.style.setProperty('--card-border',light?'rgba(23,32,51,.32)':'rgba(255,255,255,.42)');
-  card.style.setProperty('--card-rel-bg',light?'rgba(23,32,51,.09)':'rgba(0,0,0,.18)');
+function applyAppBackground(){
+  const root=document.documentElement;
+  if(!cardColor){root.style.removeProperty('--app-background');root.style.removeProperty('--app-foreground');return}
+  const hex=cardColor.slice(1),rgb=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255);
+  const luminance=rgb.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+  const whiteContrast=1.05/(luminance+.05),darkContrast=(luminance+.05)/.05;
+  root.style.setProperty('--app-background',cardColor);
+  root.style.setProperty('--app-foreground',whiteContrast>=darkContrast?'#ffffff':'#111318');
 }
+applyAppBackground();
 function renderPalette(){
   paletteGrid.innerHTML='';
   cardColors.forEach(([name,color])=>{
     const button=document.createElement('button');button.type='button';button.className='palette-swatch';
-    const englishColors=['Midnight','Ink','Ocean','Teal','Forest','Olive','Amber','Terracotta','Wine','Plum','Lavender','Sky','Mint','Sage','Lemon','Peach','Rose','Stone'];const label=language==='ja'?name:englishColors[cardColors.findIndex(item=>item[1]===color)];button.style.setProperty('--swatch',color);button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(cardColor===color));
+    const englishColors=['Cherry','Ruby','Berry','Purple','Indigo','Blue','Cobalt','Sky','Turquoise','Teal','Green','Olive','Amber','Orange','Terracotta','Cocoa','Slate','Graphite'];const label=language==='ja'?name:englishColors[cardColors.findIndex(item=>item[1]===color)];button.style.setProperty('--swatch',color);button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(cardColor===color));
     button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
     paletteGrid.appendChild(button);
   });
@@ -127,8 +125,8 @@ function renderPalette(){
   paletteReset.classList.toggle('active',!cardColor);
 }
 function setCardColor(color){
-  cardColor=color;LS.set('wc-card-color',color);
-  list.querySelectorAll('.card').forEach(applyCardColor);renderPalette();
+  cardColor=color;LS.set('wc-app-background',color);LS.set('wc-card-color',null);applyAppBackground();renderPalette();
+  updateThemeMeta();
 }
 renderPalette();
 paletteToggle.addEventListener('click',()=>{
@@ -151,11 +149,9 @@ function makeCard(id){
   el.className='card';el.dataset.id=id;
   el.innerHTML=`<div class="top"><div class="ttl"><h2></h2><p></p></div><span class="chip"></span><button class="rm" aria-label="${t('remove')}">${ICON_X}</button></div>
   <div class="time"><span class="hm"></span><span class="ss"></span></div>
-  <span class="phase-label" aria-hidden="true"></span>
-  <div class="bot"><span class="date"></span><span class="rel"></span>${ICON_GRIP}</div>`;
+  <div class="bot"><span class="date"></span><span class="phase-label" aria-hidden="true"></span><span class="rel"></span><span class="grip-wrap" aria-hidden="true">${ICON_GRIP}</span></div>`;
   el.querySelector('h2').textContent=nameOf(id);
   el.querySelector('p').textContent=id+(longName(id)?(language==='ja'?' ・ ':' · ')+longName(id):'');
-  applyCardColor(el);
   return el;
 }
 function updateCard(el,now,lday){
@@ -405,8 +401,9 @@ tp.addEventListener('click',e=>{
   const button=e.target.closest('[data-time][data-step]');if(!button)return;
   const current=wall(base,inst==null?getNow():new Date(inst));
   const field=button.dataset.time,step=Number(button.dataset.step);
-  if(field==='hour')setFixed({h:(current.h+step+24)%24,mi:current.mi});
-  else setFixed({h:current.h,mi:(current.mi+step+60)%60});
+  const amount=field==='hour'?step*60:step,total=(current.h*60+current.mi+amount+1440)%1440;
+  const day=current.h*60+current.mi+amount<0?-1:current.h*60+current.mi+amount>=1440?1:0;
+  setFixed({dd:day,h:Math.floor(total/60),mi:total%60});
 });timeToggle.addEventListener('click',()=>{
   const open=!tp.classList.contains('open');
   tp.classList.toggle('open',open);
@@ -450,10 +447,17 @@ function syncTP(d){
 /* ---------- 朝・昼・夜の背景 ---------- */
 const root=document.documentElement;
 const th=LS.get('wc-theme');if(th)root.dataset.theme=th;
+function updateThemeMeta(){
+  const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  document.querySelector('meta[name="theme-color"]').content=cardColor|| (dark?'#111318':'#f5f6fa');
+}
+const systemTheme=matchMedia('(prefers-color-scheme: dark)');
+if(systemTheme.addEventListener)systemTheme.addEventListener('change',()=>{if(!root.dataset.theme)updateThemeMeta()});
+else if(systemTheme.addListener)systemTheme.addListener(()=>{if(!root.dataset.theme)updateThemeMeta()});
 function applyLanguage(){
   $('#language').value=language;root.lang=language==='ja'?'ja':'en';document.title=t('app');
   $('.h1').textContent=t('app');$('#paletteToggle').setAttribute('aria-label',t('palette'));$('#palettePanel').setAttribute('aria-label',t('palette'));$('#paletteGrid').setAttribute('aria-label',language==='ja'?'色の候補':'Color options');document.querySelector('.language-wrap').setAttribute('aria-label',language==='ja'?'表示言語':'Display language');$('#language').setAttribute('aria-label',language==='ja'?'表示言語':'Display language');
-  $('.palette-heading b').textContent=t('paletteTitle');$('#paletteReset').textContent=t('reset');$('#theme').setAttribute('aria-label',t('theme'));
+  $('.palette-heading b').textContent=t('paletteTitle');$('#paletteReset').textContent=t('reset');$('#theme').setAttribute('aria-label',t('theme'));$('#tpTitle').textContent=t('compareTitle');$('#tpSubtitle').textContent=t('compareHint');$('#tpClose').setAttribute('aria-label',t('closePanel'));
   $('#pd .lbl small').textContent=t('selectedZone');$('#q').placeholder=t('search');$('#tp').setAttribute('aria-label',t('time'));
   $('#pd2 .lbl small').textContent=t('reference');$('#q2').placeholder=t('search');$('#live').textContent=inst==null?t('live'):t('returnNow');
   $('#dprev').setAttribute('aria-label',t('previousDay'));$('#dnext').setAttribute('aria-label',t('nextDay'));$('.time-chooser').setAttribute('aria-label',t('chooseTime'));
@@ -465,13 +469,14 @@ function applyLanguage(){
   document.querySelectorAll('.panel.open').forEach(p=>{p.classList.remove('open');p.previousElementSibling?.setAttribute('aria-expanded','false')});
   Object.keys(fc).forEach(k=>delete fc[k]);built=null;renderPalette();render();
 }
+$('#tpClose').addEventListener('click',()=>{if(tp.classList.contains('open'))timeToggle.click()});
 $('#language').addEventListener('change',e=>{language=e.target.value==='ja'?'ja':'en';LS.set('wc-language',language);applyLanguage()});
 $('#theme').addEventListener('click',()=>{
   const cur=root.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
-  const next=cur==='dark'?'light':'dark';root.dataset.theme=next;LS.set('wc-theme',next);
+  const next=cur==='dark'?'light':'dark';root.dataset.theme=next;LS.set('wc-theme',next);updateThemeMeta();
 });
 
-applyLanguage();tick();
+applyLanguage();updateThemeMeta();tick();
 syncApiClock();
 setInterval(syncApiClock,300000);
 window.addEventListener('online',syncApiClock);
@@ -488,7 +493,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js?v=22", {
+      const registration = await navigator.serviceWorker.register("./sw.js?v=24", {
         scope: "./",
         updateViaCache: "none"
       });
