@@ -5,7 +5,7 @@
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#1c1c1e",
+  "theme_color": "#ffffff",
   "orientation": "any",
   "icons": [
     {
@@ -24,7 +24,7 @@
     {
       "name": "時間を比較",
       "url": "/?action=compare",
-      "icons": [{ "src": "icons/icon-96.png", "sizes": "96x96" }]
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }

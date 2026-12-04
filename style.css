@@ -191,6 +191,13 @@ body {
 .city-item:hover { background: var(--bg-secondary); }
 .city-item:active { background: rgba(0, 0, 0, 0.04); }
 
+/* Already-added cities shown in search results — not interactive */
+.city-item.added {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: default;
+}
+
 .city-item-name { font-size: 0.92rem; color: var(--text-primary); }
 .city-item-utc { font-size: 0.8rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 
@@ -297,6 +304,7 @@ body {
 .btn-remove i { width: 16px; height: 16px; }
 
 .btn-star.starred { color: #ffcc00; }
+.btn-star.starred svg { fill: #ffcc00; }
 
 /* Digital time — large */
 .digital-time { text-align: center; margin-bottom: 12px; }

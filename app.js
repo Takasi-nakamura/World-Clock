@@ -35,6 +35,9 @@
     // Pakistan
     { name: 'イスラマバード', zone: 'Asia/Karachi' },
 
+    // United Kingdom
+    { name: 'ロンドン', zone: 'Europe/London' },
+
     // Germany
     { name: 'ミュンヘン', zone: 'Europe/Berlin' },
 
@@ -70,6 +73,15 @@
   let touchDragStartY = 0;
   let isTouchDragging = false;
   let touchDragTimeout = null;
+
+  // Suppress the click event that fires right after a touch drag reorder
+  let suppressCardClickUntil = 0;
+
+  // Icon re-render flag — only call lucide.createIcons() when the DOM actually changed
+  let iconsDirty = false;
+
+  // Last comparison refresh key (throttles per-minute rebuilds in realtime mode)
+  let lastComparisonKey = null;
 
   // ── DOM refs ─────────────────────────────────────
   const clocksGrid     = document.getElementById('clocksGrid');
@@ -153,7 +165,7 @@
       const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: zone,
         hour: '2-digit',
-        hour12: false,
+        hourCycle: 'h23',
       }).formatToParts(new Date());
       return parseInt(parts.find(p => p.type === 'hour').value, 10);
     } catch {
@@ -243,12 +255,26 @@
     realtimeToggle.addEventListener('change', (e) => {
       realtime = e.target.checked;
       customTimeSection.style.display = realtime ? 'none' : 'block';
+      syncPresetSelection();
       saveComparisonState();
+      lastComparisonKey = null;
       updateComparisonResults();
     });
 
     document.querySelectorAll('.dial-btn').forEach(btn => {
       btn.addEventListener('click', handleDial);
+    });
+
+    // Escape closes the dropdown and any open sheet
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (addDropdown.classList.contains('active')) {
+        closeDropdown();
+        return;
+      }
+      if (cityDetailSheet.classList.contains('active') || comparisonSheet.classList.contains('active')) {
+        closeAllSheets();
+      }
     });
 
     presetGrid.addEventListener('click', (e) => {
@@ -287,65 +313,142 @@
     setupTouchDrag();
   }
 
-  // ── Mobile Touch Drag ────────────────────────────
+  // ── Mobile Touch Drag — long-press to reorder ────
+  // Hold a card still for LONG_PRESS_MS to enter drag mode (vibrate + visual
+  // cue). Scrolling and taps stay untouched: moving before the hold fires
+  // cancels it, so the page scrolls normally.
   function setupTouchDrag() {
-    const DRAG_THRESHOLD = 20; // px to start drag (vs scroll)
-    let touchStartX = 0;
-    let touchStartY = 0;
-    let isScrolling = false;
-    let scrollTimeout = null;
+    const LONG_PRESS_MS = 350;
+    const MOVE_CANCEL_PX = 10;   // movement that cancels the long press
+    const AUTO_SCROLL_EDGE = 72; // px from viewport top/bottom that scrolls
+    const AUTO_SCROLL_STEP = 12; // px per frame while auto-scrolling
+
+    let pressTimer = null;
+    let pressCard = null;
+    let startX = 0;
+    let startY = 0;
+    let autoScrollDir = 0;       // -1 up, 0 none, 1 down
+    let autoScrollRaf = null;
+    let lastTouchX = 0;
+    let lastTouchY = 0;
+    let dragOverCard = null;     // last highlighted card (drop fallback)
+    let longPressHintShown = false;
+
+    function clearPress() {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+      pressCard = null;
+    }
+
+    function beginDrag(card) {
+      isTouchDragging = true;
+      draggedCard = card;
+      draggedId = parseInt(card.dataset.id, 10);
+      card.draggable = false; // don't let a native drag start mid-touch
+
+      // Feedback: vibration + lift visual
+      if (navigator.vibrate) navigator.vibrate(30);
+      card.classList.add('dragging');
+
+      if (!longPressHintShown) {
+        longPressHintShown = true;
+        showToast('ドラッグで並べ替えられます');
+      }
+
+      // Auto-scroll loop: keeps working while the finger sits near an edge
+      if (!autoScrollRaf) {
+        const loop = () => {
+          if (!isTouchDragging) { autoScrollRaf = null; return; }
+          if (autoScrollDir !== 0) {
+            window.scrollBy(0, autoScrollDir * AUTO_SCROLL_STEP);
+            highlightCardAt(lastTouchX, lastTouchY);
+          }
+          autoScrollRaf = requestAnimationFrame(loop);
+        };
+        autoScrollRaf = requestAnimationFrame(loop);
+      }
+    }
+
+    function highlightCardAt(x, y) {
+      const target = document.elementFromPoint(x, y);
+      const targetCard = target?.closest('.clock-card');
+
+      clocksGrid.querySelectorAll('.clock-card').forEach(c => c.classList.remove('drag-over'));
+      dragOverCard = null;
+      if (targetCard && targetCard !== draggedCard) {
+        targetCard.classList.add('drag-over');
+        dragOverCard = targetCard;
+      }
+    }
+
+    function cleanupDrag() {
+      if (draggedCard) {
+        draggedCard.classList.remove('dragging');
+        draggedCard.draggable = true;
+      }
+      clocksGrid.querySelectorAll('.clock-card').forEach(c => c.classList.remove('drag-over'));
+      draggedCard = null;
+      draggedId = null;
+      dragOverCard = null;
+      isTouchDragging = false;
+      autoScrollDir = 0;
+      // Suppress the click event the browser fires after a drag
+      suppressCardClickUntil = Date.now() + 400;
+    }
 
     clocksGrid.addEventListener('touchstart', (e) => {
       const card = e.target.closest('.clock-card');
       if (!card || e.target.closest('.btn-star, .btn-remove')) return;
+      if (isTouchDragging || pressTimer) return;
 
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-      isScrolling = false;
+      pressCard = card;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+
+      pressTimer = setTimeout(() => {
+        pressTimer = null;
+        const target = pressCard;
+        pressCard = null;
+        if (target && target.isConnected) beginDrag(target);
+      }, LONG_PRESS_MS);
     }, { passive: true });
 
     clocksGrid.addEventListener('touchmove', (e) => {
-      if (!draggedCard && !isTouchDragging) return;
-
       const touch = e.touches[0];
-      const dx = Math.abs(touch.clientX - touchStartX);
-      const dy = Math.abs(touch.clientY - touchStartY);
 
-      // Not dragging yet — check if user moved enough to start drag
-      if (!isTouchDragging && draggedCard === null) {
-        if (dx > DRAG_THRESHOLD || dy > DRAG_THRESHOLD) {
-          const card = e.target.closest('.clock-card');
-          if (!card || card.closest('.btn-star, .btn-remove')) return;
-
-          isTouchDragging = true;
-          draggedCard = card;
-          draggedId = parseInt(card.dataset.id, 10);
-
-          // Vibrate feedback
-          if (navigator.vibrate) navigator.vibrate(20);
-          card.classList.add('dragging');
+      // Long press not armed yet — moving too far means the user is scrolling
+      if (!isTouchDragging) {
+        if (pressCard && (
+          Math.abs(touch.clientX - startX) > MOVE_CANCEL_PX ||
+          Math.abs(touch.clientY - startY) > MOVE_CANCEL_PX
+        )) {
+          clearPress();
         }
         return;
       }
 
-      // Already dragging — prevent scroll and update highlight
+      // Dragging — block page scroll and track the drop target
       e.preventDefault();
+      lastTouchX = touch.clientX;
+      lastTouchY = touch.clientY;
 
-      const target = document.elementFromPoint(touch.clientX, touch.clientY);
-      const targetCard = target?.closest('.clock-card');
+      const edge = AUTO_SCROLL_EDGE;
+      if (touch.clientY < edge) autoScrollDir = -1;
+      else if (touch.clientY > window.innerHeight - edge) autoScrollDir = 1;
+      else autoScrollDir = 0;
 
-      clocksGrid.querySelectorAll('.clock-card').forEach(c => c.classList.remove('drag-over'));
-      if (targetCard && targetCard !== draggedCard) {
-        targetCard.classList.add('drag-over');
-      }
+      highlightCardAt(touch.clientX, touch.clientY);
     }, { passive: false });
 
     clocksGrid.addEventListener('touchend', (e) => {
+      clearPress();
       if (!isTouchDragging || !draggedCard) return;
 
       const touch = e.changedTouches[0];
+      // Prefer the card under the release point, fall back to the last highlighted one
       const target = document.elementFromPoint(touch.clientX, touch.clientY);
-      const targetCard = target?.closest('.clock-card');
+      let targetCard = target?.closest('.clock-card');
+      if (!targetCard || targetCard === draggedCard) targetCard = dragOverCard;
 
       // Swap if dropped on another card
       if (targetCard && targetCard !== draggedCard) {
@@ -358,21 +461,23 @@
           [clocks[fromIndex], clocks[toIndex]] = [clocks[toIndex], clocks[fromIndex]];
           reorderByState();
           saveCities();
+          if (navigator.vibrate) navigator.vibrate(15);
         }
       }
 
-      // Clean up
-      draggedCard.classList.remove('dragging');
-      clocksGrid.querySelectorAll('.clock-card').forEach(c => c.classList.remove('drag-over'));
-      draggedCard = null;
-      draggedId = null;
-      isTouchDragging = false;
+      cleanupDrag();
+    });
+
+    clocksGrid.addEventListener('touchcancel', () => {
+      clearPress();
+      if (isTouchDragging) cleanupDrag();
     });
   }
 
   // ── Dropdown ─────────────────────────────────────
   function toggleDropdown(show) {
     addDropdown.classList.toggle('active', show);
+    btnAddCity.setAttribute('aria-expanded', String(show));
     if (show) {
       citySearchInput.value = '';
       citySearchInput.focus();
@@ -417,7 +522,7 @@
       if (addedInResults.length > 0) {
         html += '<li class="city-item" style="opacity:0.5;pointer-events:none"><span class="city-item-name">✓ 追加済み</span></li>';
         addedInResults.forEach(z => {
-          html += `<li class="city-item" data-zone="${z.zone}" data-name="${escHtml(z.name)}">
+          html += `<li class="city-item added" data-zone="${z.zone}" data-name="${escHtml(z.name)}">
             <span class="city-item-name">${escHtml(z.name)}</span>
             <span class="city-item-utc">${getUTCOffsetString(z.zone)}</span>
           </li>`;
@@ -447,7 +552,7 @@
       }
 
       if (nonFavs.length === 0) {
-        allTimezonesList.innerHTML = '<li class="city-item"><span class="city-item-name" style="color:var(--text-tertiary)">都市を追加してください</span></li>';
+        allTimezonesList.innerHTML = '<li class="city-item"><span class="city-item-name" style="color:var(--text-tertiary)">すべての都市を追加済みです</span></li>';
       } else {
         allTimezonesList.innerHTML = nonFavs.map(z => `
           <li class="city-item" data-zone="${z.zone}" data-name="${escHtml(z.name)}">
@@ -458,10 +563,10 @@
       }
     }
 
-    allTimezonesList.querySelectorAll('.city-item[data-zone]').forEach(li => {
+    allTimezonesList.querySelectorAll('.city-item[data-zone]:not(.added)').forEach(li => {
       li.addEventListener('click', () => addCity(li.dataset.zone, li.dataset.name));
     });
-    favoritesList.querySelectorAll('.city-item').forEach(li => {
+    favoritesList.querySelectorAll('.city-item[data-zone]').forEach(li => {
       li.addEventListener('click', () => addCity(li.dataset.zone, li.dataset.name));
     });
 
@@ -469,9 +574,9 @@
   }
 
   // ── City Management ──────────────────────────────
-  function addCity(zone, name) {
+  function addCity(zone, name, silent = false) {
     if (clocks.find(c => c.zone === zone)) {
-      showToast('この都市は既に追加されています');
+      if (!silent) showToast('この都市は既に追加されています');
       closeDropdown();
       return;
     }
@@ -485,7 +590,7 @@
 
     renderAllCards();
     saveCities();
-    showToast(`${displayName}を追加しました`);
+    if (!silent) showToast(`${displayName}を追加しました`);
     closeDropdown();
   }
 
@@ -495,14 +600,15 @@
 
     const removedClock = clocks[idx];
 
-    if (selectedZone === removedClock.zone && clocks.length > 1) {
-      const otherIdx = idx === 0 ? 1 : 0;
-      selectedZone = clocks[otherIdx].zone;
-    } else if (clocks.length <= 1) {
-      selectedZone = null;
+    // Remove from state exactly once
+    clocks.splice(idx, 1);
+
+    // Reassign the selected zone if the removed clock held it
+    if (selectedZone === removedClock.zone) {
+      selectedZone = clocks.length > 0 ? clocks[Math.min(idx, clocks.length - 1)].zone : null;
     }
 
-    clocks.splice(idx, 1);
+    saveCities();
 
     const cardEl = document.querySelector(`.clock-card[data-id="${id}"]`);
     if (cardEl) {
@@ -512,12 +618,9 @@
       setTimeout(() => {
         cardEl.remove();
         updateEmptyState();
-        saveCities();
       }, 250);
     } else {
-      clocks.splice(idx, 1);
       updateEmptyState();
-      saveCities();
     }
   }
 
@@ -529,8 +632,8 @@
 
     const starBtn = document.querySelector(`.btn-star[data-id="${id}"]`);
     if (starBtn) {
+      // The filled look comes from CSS (.btn-star.starred svg)
       starBtn.classList.toggle('starred', clock.starred);
-      lucide.createIcons({ root: starBtn });
     }
 
     const q = citySearchInput.value.trim().toLowerCase();
@@ -616,7 +719,7 @@
         </div>
         <div class="card-actions">
           <button class="btn-star ${clock.starred ? 'starred' : ''}" data-id="${clock.id}" aria-label="お気に入り">
-            <i data-lucide="${clock.starred ? 'star' : 'star'}"></i>
+            <i data-lucide="star"></i>
           </button>
           <button class="btn-remove" data-id="${clock.id}" aria-label="削除">
             <i data-lucide="x"></i>
@@ -627,7 +730,7 @@
         <div class="time-display" id="digital-${clock.id}">--:--<span class="seconds">:--</span></div>
         <div class="date-display" id="date-${clock.id}">---</div>
       </div>
-      <div class="day-night ${period.cls}" id="dn-${clock.id}">
+      <div class="day-night ${period.cls}" id="dn-${clock.id}" data-period="${period.cls}">
         <i data-lucide="${period.icon}" class="icon"></i>
         <span>${period.label}</span>
       </div>
@@ -642,13 +745,6 @@
     card.querySelector('.btn-star').addEventListener('click', (e) => {
       e.stopPropagation();
       toggleStar(clock.id);
-    });
-
-    // Click on card to select timezone and open detail
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('.btn-star, .btn-remove')) return;
-      selectTimezone(clock.zone);
-      openDetailSheet(clock.id);
     });
 
     return card;
@@ -719,10 +815,18 @@
 
   // ── Card Click → Detail Sheet ───────────────────
   function handleCardClick(e) {
+    // Ignore the click that follows a touch-drag reorder
+    if (Date.now() < suppressCardClickUntil) return;
+
     const card = e.target.closest('.clock-card');
     if (!card || draggedCard) return;
+    if (e.target.closest('.btn-star, .btn-remove')) return;
 
     const id = parseInt(card.dataset.id, 10);
+    const clock = clocks.find(c => c.id === id);
+    if (!clock) return;
+
+    selectTimezone(clock.zone);
     openDetailSheet(id);
   }
 
@@ -777,21 +881,21 @@
     cityDetailSheet.classList.remove('active');
     comparisonSheet.classList.remove('active');
 
-    // Restore card styles only when in realtime mode
-    if (realtime) {
-      document.querySelectorAll('.clock-card').forEach(card => {
-        card.style.borderColor = '';
-        card.style.boxShadow = '';
-        const clock = clocks.find(c => c.id === parseInt(card.dataset.id, 10));
-        if (clock) {
-          const tzLabel = card.querySelector('.timezone-label');
-          if (tzLabel) {
-            tzLabel.textContent = `${getUTCOffsetString(clock.zone)} · ${getPeriodLabel(clock.zone)}`;
-          }
+    // Always exit comparison mode and restore every card to its real-time state,
+    // regardless of whether realtime or custom-time mode was active.
+    comparisonMode = false;
+    lastComparisonKey = null;
+    document.querySelectorAll('.clock-card').forEach(card => {
+      card.style.borderColor = '';
+      card.style.boxShadow = '';
+      const clock = clocks.find(c => c.id === parseInt(card.dataset.id, 10));
+      if (clock) {
+        const tzLabel = card.querySelector('.timezone-label');
+        if (tzLabel) {
+          tzLabel.textContent = `${getUTCOffsetString(clock.zone)} · ${getPeriodLabel(clock.zone)}`;
         }
-      });
-      comparisonMode = false;
-    }
+      }
+    });
 
     detailClockId = null;
   }
@@ -811,12 +915,8 @@
     customTimeSection.style.display = realtime ? 'none' : 'block';
     updateDialDisplay();
 
-    // Highlight the matching preset chip
-    presetGrid.querySelectorAll('.preset-chip').forEach(c => {
-      const ch = parseInt(c.dataset.hour, 10);
-      const cm = parseInt(c.dataset.minute, 10);
-      c.classList.toggle('selected', realtime || (ch === customHour && cm === customMinute));
-    });
+    // Highlight the matching preset chip (none selected in realtime mode)
+    syncPresetSelection();
 
     sheetOverlay.classList.add('active');
     comparisonSheet.classList.add('active');
@@ -838,8 +938,20 @@
     }
 
     updateDialDisplay();
+    syncPresetSelection();
     saveComparisonState();
+    lastComparisonKey = null;
     updateComparisonResults();
+  }
+
+  // Mark preset chips that match the current custom time
+  function syncPresetSelection() {
+    presetGrid.querySelectorAll('.preset-chip').forEach(c => {
+      const match = !realtime &&
+        parseInt(c.dataset.hour, 10) === customHour &&
+        parseInt(c.dataset.minute, 10) === customMinute;
+      c.classList.toggle('selected', match);
+    });
   }
 
   function updateDialDisplay() {
@@ -866,7 +978,7 @@
     clocks.forEach(clock => {
       const timeStr = formatTimeInZone(refDate, clock.zone);
       const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: clock.zone, hour: '2-digit', minute: '2-digit', hour12: false,
+        timeZone: clock.zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
       }).formatToParts(refDate);
       const h = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10);
 
@@ -906,41 +1018,59 @@
     initIcons();
   }
 
+  // Offset of a timezone from UTC in minutes, at the given instant
+  function getZoneOffsetMinutes(date, zone) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: zone,
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hourCycle: 'h23',
+      }).formatToParts(date);
+
+      const p = {};
+      parts.forEach(x => { if (x.type !== 'literal') p[x.type] = parseInt(x.value, 10); });
+
+      const asUTC = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+      return Math.round((asUTC - date.getTime()) / 60000);
+    } catch {
+      return 0;
+    }
+  }
+
+  // Returns the instant at which refTimezone displays customHour:customMinute.
+  // The wall-clock time is interpreted in the REFERENCE zone — not the device zone.
   function getCustomRefTime() {
     if (realtime) return new Date();
 
     const now = new Date();
-    const refParts = new Intl.DateTimeFormat('en-US', {
+
+    // Current calendar date as seen in the reference zone
+    const parts = new Intl.DateTimeFormat('en-US', {
       timeZone: refTimezone,
       year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', second: '2-digit',
-      hour12: false,
+      hourCycle: 'h23',
     }).formatToParts(now);
 
-    const getPart = type => {
-      const p = refParts.find(p => p.type === type);
-      return p ? parseInt(p.value, 10) : 0;
-    };
+    const p = {};
+    parts.forEach(x => { if (x.type !== 'literal') p[x.type] = parseInt(x.value, 10); });
 
-    const refDate = new Date(
-      getPart('year'),
-      getPart('month') - 1,
-      getPart('day'),
-      customHour,
-      customMinute,
-      0
+    // Target wall time in the reference zone → convert to a real instant
+    const offset = getZoneOffsetMinutes(now, refTimezone);
+    return new Date(
+      Date.UTC(p.year, p.month - 1, p.day, customHour, customMinute, 0) - offset * 60000
     );
-
-    return refDate;
   }
 
   // ── Clock Tick (rAF loop) ────────────────────────
   function tick() {
     const now = new Date();
+    const sheetActive = comparisonSheet.classList.contains('active');
 
-    // In comparison mode with custom time, use the comparison date instead of real-time
+    // Only show the custom comparison time on cards while the comparison
+    // sheet is actually open. After closing, cards return to real time.
     let displayDate = now;
-    if (!realtime) {
+    if (!realtime && comparisonMode && sheetActive) {
       displayDate = getCustomRefTime();
     }
 
@@ -955,25 +1085,35 @@
       }
     }
 
-    // Update comparison results in realtime mode
-    if (comparisonMode && realtime && comparisonSheet.classList.contains('active')) {
-      updateComparisonResults();
+    // Update comparison results — throttled to once per minute in realtime mode,
+    // and only while the sheet is open.
+    if (comparisonMode && sheetActive) {
+      const key = `${displayDate.getHours()}:${displayDate.getMinutes()}`;
+      if (key !== lastComparisonKey) {
+        lastComparisonKey = key;
+        updateComparisonResults();
+      }
     }
 
-    // Re-process <i data-lucide> inserted by updateClock() each frame
-    initIcons();
+    // Only re-process <i data-lucide> when updateClock() actually changed markup
+    if (iconsDirty) {
+      iconsDirty = false;
+      initIcons();
+    }
 
     requestAnimationFrame(tick);
   }
 
   function updateClock(id, zone, now) {
     try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+      }).formatToParts(now);
+
+      const getPart = type => parseInt(parts.find(p => p.type === type)?.value || '0', 10);
+
       const digitalEl = document.getElementById(`digital-${id}`);
       if (digitalEl) {
-        const parts = new Intl.DateTimeFormat('en-US', {
-          timeZone: zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
-        }).formatToParts(now);
-
         const h = parts.find(p => p.type === 'hour')?.value || '--';
         const m = parts.find(p => p.type === 'minute')?.value || '--';
         const s = parts.find(p => p.type === 'second')?.value || '--';
@@ -988,19 +1128,15 @@
         dateEl.textContent = dateStr;
       }
 
-      // Update day/night label
-      const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
-      }).formatToParts(now);
-
-      const getPart = type => parseInt(parts.find(p => p.type === type)?.value || '0', 10);
-      const hours = getPart('hour');
-
+      // Update day/night label — only when the period actually changes,
+      // so we don't rebuild markup (and icons) 60 times per second.
+      const period = classifyPeriod(getPart('hour'));
       const dnEl = document.getElementById(`dn-${id}`);
-      if (dnEl) {
-        const period = classifyPeriod(hours);
+      if (dnEl && dnEl.dataset.period !== period.cls) {
+        dnEl.dataset.period = period.cls;
         dnEl.className = `day-night ${period.cls}`;
         dnEl.innerHTML = `<i data-lucide="${period.icon}" class="icon"></i><span>${period.label}</span>`;
+        iconsDirty = true;
       }
 
     } catch (e) {
@@ -1011,7 +1147,7 @@
   function updateDetailSheet(zone, now) {
     try {
       const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+        timeZone: zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
       }).formatToParts(now);
 
       const getPart = type => parseInt(parts.find(p => p.type === type)?.value || '0', 10);
@@ -1040,7 +1176,7 @@
   function formatTimeInZone(date, zone) {
     try {
       const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: zone, hour: '2-digit', minute: '2-digit', hour12: false,
+        timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
       }).formatToParts(date);
       return `${parts.find(p => p.type === 'hour').value}:${parts.find(p => p.type === 'minute').value}`;
     } catch {
@@ -1099,9 +1235,9 @@
     loadCities();
 
     if (clocks.length === 0) {
-      addCity('Asia/Tokyo', '東京');
-      addCity('America/New_York', 'ニューヨーク');
-      addCity('Europe/London', 'ロンドン');
+      addCity('Asia/Tokyo', '東京', true);
+      addCity('America/New_York', 'ニューヨーク', true);
+      addCity('Europe/London', 'ロンドン', true);
     } else {
       renderAllCards();
     }
