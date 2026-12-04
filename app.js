@@ -875,29 +875,42 @@
     face.appendChild(center);
   }
 
+  // Comparison is considered active while the sheet is open, OR whenever
+  // custom (non-realtime) time is set — in that case the cards keep showing
+  // the configured comparison time even after the sheet is closed, until the
+  // user switches realtime back on.
+  function isComparisonActive() {
+    return !realtime || (comparisonMode && comparisonSheet.classList.contains('active'));
+  }
+
   // ── Bottom Sheets ────────────────────────────────
   function closeAllSheets() {
     sheetOverlay.classList.remove('active');
     cityDetailSheet.classList.remove('active');
     comparisonSheet.classList.remove('active');
 
-    // Always exit comparison mode and restore every card to its real-time state,
-    // regardless of whether realtime or custom-time mode was active.
     comparisonMode = false;
     lastComparisonKey = null;
-    document.querySelectorAll('.clock-card').forEach(card => {
-      card.style.borderColor = '';
-      card.style.boxShadow = '';
-      const clock = clocks.find(c => c.id === parseInt(card.dataset.id, 10));
-      if (clock) {
-        const tzLabel = card.querySelector('.timezone-label');
-        if (tzLabel) {
-          tzLabel.textContent = `${getUTCOffsetString(clock.zone)} · ${getPeriodLabel(clock.zone)}`;
-        }
-      }
-    });
-
     detailClockId = null;
+
+    if (isComparisonActive()) {
+      // Custom-time comparison stays on: keep comparison times, labels and
+      // business-hours highlights on the cards after closing the sheet.
+      updateComparisonResults();
+    } else {
+      // Restore every card to its real-time state.
+      document.querySelectorAll('.clock-card').forEach(card => {
+        card.style.borderColor = '';
+        card.style.boxShadow = '';
+        const clock = clocks.find(c => c.id === parseInt(card.dataset.id, 10));
+        if (clock) {
+          const tzLabel = card.querySelector('.timezone-label');
+          if (tzLabel) {
+            tzLabel.textContent = `${getUTCOffsetString(clock.zone)} · ${getPeriodLabel(clock.zone)}`;
+          }
+        }
+      });
+    }
   }
 
   // ── Comparison Mode ──────────────────────────────
@@ -989,7 +1002,7 @@
         // Remove all highlight classes first
         cardEl.classList.remove('compare-highlight');
 
-        if (comparisonMode && comparisonSheet.classList.contains('active')) {
+        if (isComparisonActive()) {
           if (isBusinessHours) {
             cardEl.style.borderColor = 'rgba(52, 199, 89, 0.4)';
             cardEl.style.boxShadow = 'var(--shadow-sm), 0 0 0 1px rgba(52, 199, 89, 0.15)';
@@ -1067,10 +1080,11 @@
     const now = new Date();
     const sheetActive = comparisonSheet.classList.contains('active');
 
-    // Only show the custom comparison time on cards while the comparison
-    // sheet is actually open. After closing, cards return to real time.
+    // When custom (non-realtime) comparison time is set, ALL cards keep
+    // showing that time — sheet open or closed. Toggling realtime back on
+    // (or switching the preset) is how the user returns to real time.
     let displayDate = now;
-    if (!realtime && comparisonMode && sheetActive) {
+    if (!realtime) {
       displayDate = getCustomRefTime();
     }
 
