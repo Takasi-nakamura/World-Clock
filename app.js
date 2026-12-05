@@ -1238,7 +1238,8 @@
   // ── PWA Registration ─────────────────────────────
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js')
+      // 相対パスで登録するとスコープが /World-Clock/ になる（GitHub Pages サブパス対応）
+      navigator.serviceWorker.register('sw.js')
         .then(reg => console.log('SW registered:', reg.scope))
         .catch(err => console.error('SW registration failed:', err));
     });

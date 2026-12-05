@@ -1,14 +1,15 @@
-const CACHE_NAME = 'world-clock-v2';
+const CACHE_NAME = 'world-clock-v3';
+// GitHub Pages のサブパス（/World-Clock/）でも動くよう相対パスで指定する
 const ASSETS = [
-  '/',
-  '/index.html',
-  '/style.css',
-  '/app.js',
-  '/icon.svg',
-  '/manifest.json',
-  '/icons/icon-180.png',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png'
+  './',
+  './index.html',
+  './style.css',
+  './app.js',
+  './icon.svg',
+  './manifest.json',
+  './icons/icon-180.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png'
 ];
 
 // Install — cache core assets
