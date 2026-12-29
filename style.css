@@ -24,7 +24,11 @@
 
   /* Font stack — WDXL Lubrifont JP N as primary */
   --font-primary: -apple-system, BlinkMacSystemFont, "Segoe UI", "Yu Gothic", "Meiryo", sans-serif;
-
+  
+  /* Accent colors */
+  --accent-blue: #007aff;
+  --accent-green: #34c759;
+  --accent-orange: #ff9500;
 }
 
 html { font-size: 16px; }
@@ -52,10 +56,11 @@ body {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
   z-index: 100;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
   border-bottom: 0.5px solid var(--border);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
 }
 
 .logo-group {
@@ -73,7 +78,7 @@ body {
 }
 
 .logo {
-  font-size: 1.6rem;
+  font-size: 2rem;
   font-weight: 400;
   letter-spacing: -0.01em;
   color: var(--text-primary);
@@ -87,7 +92,7 @@ body {
   border-radius: 50%;
   border: none;
   background: transparent;
-  color: #007aff;
+  color: var(--accent-blue);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -104,9 +109,12 @@ body {
   border-radius: 50%;
 }
 
-.btn-add:hover { background: var(--bg-secondary); }
+.btn-add:hover { 
+  background: rgba(0, 122, 255, 0.08);
+  transform: scale(1.05);
+}
 .btn-add:active { transform: scale(0.92); }
-.btn-add i { width: 26px; height: 26px; }
+.btn-add i { width: 26px; height: 26px; stroke-width: 2.5; }
 
 /* ===== Add City Dropdown ===== */
 .add-dropdown {
@@ -154,7 +162,7 @@ body {
   background: none;
   border: none;
   outline: none;
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   color: var(--text-primary);
   font-family: var(--font-primary);
 }
@@ -167,7 +175,7 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -198,8 +206,8 @@ body {
   cursor: default;
 }
 
-.city-item-name { font-size: 0.92rem; color: var(--text-primary); }
-.city-item-utc { font-size: 0.8rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.city-item-name { font-size: 1.1rem; color: var(--text-primary); }
+.city-item-utc { font-size: 0.95rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 
 /* ===== Clocks Grid ===== */
 .clocks-grid {
@@ -235,20 +243,36 @@ body {
 
 .clock-card:hover {
   box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
+  transform: translateY(-3px) scale(1.01);
+}
+
+.clock-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.4) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.clock-card:hover::before {
+  opacity: 1;
 }
 
 /* Drag states */
 .clock-card.dragging {
   opacity: 0.5;
-  transform: scale(1.03) rotate(1deg);
+  transform: scale(1.05) rotate(2deg);
   box-shadow: var(--shadow-lg);
   z-index: 50;
 }
 
 .clock-card.drag-over {
-  border-color: #007aff;
-  background: rgba(0, 122, 255, 0.04);
+  border-color: var(--accent-blue);
+  background: rgba(0, 122, 255, 0.06);
+  transform: scale(0.98);
 }
 
 /* Card header */
@@ -266,13 +290,13 @@ body {
 }
 
 .city-name {
-  font-size: 1.1rem;
+  font-size: 1.35rem;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
 .timezone-label {
-  font-size: 0.78rem;
+  font-size: 0.92rem;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
@@ -293,42 +317,51 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
+  transition: all 0.2s cubic-bezier(0.32, 0.72, 0, 1);
   color: var(--text-tertiary);
 }
 
-.btn-star:hover, .btn-remove:hover { background: var(--bg-secondary); }
+.btn-star:hover, .btn-remove:hover { 
+  background: var(--bg-secondary);
+  transform: scale(1.1);
+}
 .btn-star:active, .btn-remove:active { transform: scale(0.9); }
 
-.btn-star i { width: 18px; height: 18px; }
+.btn-star i { width: 18px; height: 18px; transition: all 0.2s ease; }
 .btn-remove i { width: 16px; height: 16px; }
 
 .btn-star.starred { color: #ffcc00; }
-.btn-star.starred svg { fill: #ffcc00; }
+.btn-star.starred svg { 
+  fill: #ffcc00; 
+  filter: drop-shadow(0 2px 4px rgba(255, 204, 0, 0.3));
+}
 
 /* Digital time — large */
 .digital-time { text-align: center; margin-bottom: 12px; }
 
 .time-display {
-  font-size: 3.5rem;
+  font-size: 4.2rem;
   font-weight: 300;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
   line-height: 1.1;
   font-family: "WDXL Lubrifont JP N", var(--font-primary), sans-serif;
+  transition: all 0.3s ease;
 }
 
 .time-display .seconds {
-  font-size: 1.5rem;
+  font-size: 1.8rem;
   color: var(--text-secondary);
   font-weight: 400;
+  opacity: 0.7;
 }
 
 .date-display {
-  font-size: 0.88rem;
+  font-size: 1.05rem;
   color: var(--text-secondary);
   margin-top: 6px;
+  font-weight: 500;
 }
 
 /* Day/Night period indicator */
@@ -336,7 +369,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.82rem;
+  font-size: 1rem;
   font-weight: 600;
   padding: 5px 12px;
   border-radius: 999px;
@@ -345,9 +378,9 @@ body {
 }
 
 .day-night .icon {
-  width: 16px;
-  height: 16px;
-  font-size: 1rem;
+  width: 18px;
+  height: 18px;
+  font-size: 1.2rem;
   line-height: 1;
   fill: none;
   stroke: currentColor;
@@ -379,8 +412,8 @@ body {
 }
 
 .empty-icon { color: var(--text-tertiary); width: 64px; height: 64px; }
-.empty-title { font-size: 1.3rem; font-weight: 600; margin-top: 16px; color: var(--text-secondary); }
-.empty-subtitle { font-size: 0.9rem; color: var(--text-tertiary); margin-top: 8px; }
+.empty-title { font-size: 1.55rem; font-weight: 600; margin-top: 16px; color: var(--text-secondary); }
+.empty-subtitle { font-size: 1.05rem; color: var(--text-tertiary); margin-top: 8px; }
 
 /* ===== Time Comparison Button ===== */
 .compare-btn {
@@ -396,7 +429,7 @@ body {
   border: none;
   background: var(--text-primary);
   color: #ffffff;
-  font-size: 0.92rem;
+  font-size: 1.1rem;
   font-weight: 500;
   cursor: pointer;
   box-shadow: var(--shadow-md);
@@ -452,7 +485,7 @@ body {
 .sheet-content { padding: 8px 24px 32px; }
 
 .sheet-title {
-  font-size: 1.3rem;
+  font-size: 1.55rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   margin-top: 16px;
@@ -460,7 +493,7 @@ body {
 }
 
 .sheet-subtitle {
-  font-size: 0.85rem;
+  font-size: 1rem;
   color: var(--text-secondary);
   word-break: break-all;
   margin-bottom: 24px;
@@ -482,13 +515,13 @@ body {
 
 .detail-label {
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   color: var(--text-secondary);
   margin-bottom: 4px;
 }
 
 .detail-value {
-  font-size: 1.05rem;
+  font-size: 1.25rem;
   font-weight: 600;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
@@ -515,7 +548,7 @@ body {
 
 .section-label {
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -529,7 +562,7 @@ body {
   border-radius: var(--radius-sm);
   border: 0.5px solid var(--border);
   background: var(--bg-secondary);
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   color: var(--text-primary);
   font-family: var(--font-primary);
   outline: none;
@@ -552,7 +585,7 @@ body {
   border-radius: var(--radius-sm);
 }
 
-.toggle-label { font-size: 0.95rem; }
+.toggle-label { font-size: 1.1rem; }
 
 .toggle-switch {
   position: relative;
@@ -622,7 +655,7 @@ body {
 .dial-btn i { width: 16px; height: 16px; }
 
 .dial-display {
-  font-size: 2.8rem;
+  font-size: 3.4rem;
   font-weight: 300;
   letter-spacing: -0.03em;
   color: var(--text-primary);
@@ -632,7 +665,7 @@ body {
 }
 
 .dial-separator {
-  font-size: 2rem;
+  font-size: 2.4rem;
   color: var(--text-secondary);
   margin-top: -16px;
 }
@@ -688,7 +721,7 @@ body {
 
 .preset-time {
   display: block;
-  font-size: 1.3rem;
+  font-size: 1.55rem;
   font-weight: 600;
   color: var(--text-primary);
   letter-spacing: -0.02em;
@@ -696,7 +729,7 @@ body {
 
 .preset-label {
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   color: var(--text-secondary);
   margin-top: 4px;
 }
@@ -715,9 +748,9 @@ body {
   border-bottom: 0.5px solid var(--separator);
 }
 
-.compare-item-name { font-size: 0.9rem; color: var(--text-primary); }
+.compare-item-name { font-size: 1.05rem; color: var(--text-primary); }
 .compare-item-time {
-  font-size: 0.9rem;
+  font-size: 1.05rem;
   font-weight: 600;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
@@ -735,7 +768,7 @@ body {
   color: #ffffff;
   padding: 12px 24px;
   border-radius: 50px;
-  font-size: 0.88rem;
+  font-size: 1.05rem;
   z-index: 300;
   opacity: 0;
   transition: all 0.3s cubic-bezier(0.32, 0.72, 0, 1);
@@ -851,7 +884,7 @@ body {
 @media (max-width: 375px) {
   .header { padding: 12px 14px; }
   .logo-icon { width: 24px; height: 24px; }
-  .logo { font-size: 1.2rem; }
+  .logo { font-size: 1.45rem; }
 
   .clocks-grid {
     grid-template-columns: 1fr;
@@ -860,18 +893,18 @@ body {
   }
 
   .clock-card { padding: 20px 16px 16px; }
-  .city-name { font-size: 1rem; }
-  .time-display { font-size: 3rem; }
-  .time-display .seconds { font-size: 1.3rem; }
+  .city-name { font-size: 1.2rem; }
+  .time-display { font-size: 3.6rem; }
+  .time-display .seconds { font-size: 1.55rem; }
 
-  .compare-btn { padding: 12px 24px; bottom: calc(16px + var(--safe-bottom)); font-size: 0.85rem; }
+  .compare-btn { padding: 12px 24px; bottom: calc(16px + var(--safe-bottom)); font-size: 1rem; }
 }
 
 /* Standard phones (376–480px) */
 @media (max-width: 480px) {
   .header { padding: 12px 14px; }
   .logo-icon { width: 24px; height: 24px; }
-  .logo { font-size: 1.25rem; }
+  .logo { font-size: 1.5rem; }
 
   .clocks-grid {
     grid-template-columns: 1fr;
@@ -880,9 +913,9 @@ body {
   }
 
   .clock-card { padding: 20px 16px 16px; }
-  .city-name { font-size: 1.05rem; }
-  .time-display { font-size: 3.2rem; }
-  .time-display .seconds { font-size: 1.4rem; }
+  .city-name { font-size: 1.25rem; }
+  .time-display { font-size: 3.8rem; }
+  .time-display .seconds { font-size: 1.65rem; }
 
   .compare-btn { padding: 12px 24px; bottom: calc(16px + var(--safe-bottom)); }
 }
@@ -895,21 +928,21 @@ body {
     gap: 14px;
   }
 
-  .time-display { font-size: 3.2rem; }
+  .time-display { font-size: 3.8rem; }
 }
 
 /* Desktop (769px+) */
 @media (min-width: 769px) {
   .header { padding: 16px 24px; }
   .logo-icon { width: 28px; height: 28px; }
-  .logo { font-size: 1.5rem; }
+  .logo { font-size: 1.85rem; }
   .clocks-grid {
     grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
     padding: 24px;
     gap: 16px;
   }
 
-  .time-display { font-size: 3.5rem; }
+  .time-display { font-size: 4.2rem; }
 }
 
 /* ===== Scrollbar ===== */
