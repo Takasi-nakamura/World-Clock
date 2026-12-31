@@ -43,7 +43,10 @@ html { font-size: 16px; }
 
 body {
   font-family: var(--font-primary);
-  background: var(--bg-secondary);
+  /* Background comes from the day-period theme (朝/昼/夕/夜) — see below */
+  --scene-gradient: linear-gradient(165deg, #fdfdff 0%, var(--bg-secondary) 100%);
+  background: var(--scene-gradient);
+  background-attachment: fixed;
   color: var(--text-primary);
   min-height: 100vh;
   min-height: 100dvh;
@@ -51,6 +54,13 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* ===== Day-period background themes (朝 / 昼 / 夕 / 夜) =====
+   The class on <body> is set by app.js from the local hour. */
+body.theme-morning { --scene-gradient: linear-gradient(165deg, #fff6e3 0%, #ffe9d0 45%, #fbdde2 100%); }
+body.theme-day     { --scene-gradient: linear-gradient(165deg, #eaf5ff 0%, #d9edff 45%, #eef8ff 100%); }
+body.theme-evening { --scene-gradient: linear-gradient(165deg, #ffeeda 0%, #ffdcc8 40%, #e8dcf7 100%); }
+body.theme-night   { --scene-gradient: linear-gradient(165deg, #ccd5f0 0%, #b6c3e8 50%, #d8d5ef 100%); }
 
 /* ===== Status Bar Spacer ===== */
 .status-bar-spacer { height: env(safe-area-inset-top, 20px); }
@@ -947,12 +957,13 @@ body {
    Translucent, blurred "glass" surfaces over a soft color gradient. */
 
 body.lg-mode {
+  /* Same day-period base gradient as the normal theme, with glass highlights on top */
   background:
     radial-gradient(1200px 800px at 15% 10%, rgba(96, 165, 250, 0.35), transparent 60%),
     radial-gradient(1000px 700px at 85% 20%, rgba(196, 181, 253, 0.35), transparent 60%),
     radial-gradient(1100px 800px at 70% 90%, rgba(253, 164, 175, 0.30), transparent 60%),
     radial-gradient(900px 700px at 20% 85%, rgba(253, 230, 138, 0.30), transparent 60%),
-    #eef1f6;
+    var(--scene-gradient);
   background-attachment: fixed;
 }
 

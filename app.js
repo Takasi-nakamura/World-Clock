@@ -1106,6 +1106,8 @@
     const now = new Date();
     const sheetActive = comparisonSheet.classList.contains('active');
 
+    updatePeriodTheme();
+
     // When custom (non-realtime) comparison time is set, ALL cards keep
     // showing that time — sheet open or closed. Toggling realtime back on
     // (or switching the preset) is how the user returns to real time.
@@ -1226,10 +1228,30 @@
 
   // ── Day/Night period classification (朝 / 昼 / 夕 / 夜) ────────────
   function classifyPeriod(hour) {
-    if (hour >= 6 && hour < 9) return { label: '朝', icon: 'sunrise', cls: 'period-morning' };
-    if (hour >= 9 && hour < 17) return { label: '昼', icon: 'sun', cls: 'period-day' };
-    if (hour >= 17 && hour < 20) return { label: '夕', icon: 'sunset', cls: 'period-evening' };
-    return { label: '夜', icon: 'moon', cls: 'period-night' };
+    if (hour >= 6 && hour < 9) return { label: '朝', icon: 'sunrise', cls: 'period-morning', themeColor: '#ffe9d0' };
+    if (hour >= 9 && hour < 17) return { label: '昼', icon: 'sun', cls: 'period-day', themeColor: '#d9edff' };
+    if (hour >= 17 && hour < 20) return { label: '夕', icon: 'sunset', cls: 'period-evening', themeColor: '#ffdcc8' };
+    return { label: '夜', icon: 'moon', cls: 'period-night', themeColor: '#b6c3e8' };
+  }
+
+  // ── Day-period background theme (朝 / 昼 / 夕 / 夜) ────────────────
+  // The body class drives the background gradient in style.css, for both
+  // the normal theme and Liquid Glass mode.
+  const PERIOD_THEME_CLS = ['theme-morning', 'theme-day', 'theme-evening', 'theme-night'];
+  let lastThemePeriod = null;
+
+  function updatePeriodTheme() {
+    const period = classifyPeriod(new Date().getHours());
+    if (period.cls === lastThemePeriod) return;
+    lastThemePeriod = period.cls;
+
+    const themeCls = 'theme-' + period.cls.replace('period-', '');
+    document.body.classList.remove(...PERIOD_THEME_CLS);
+    document.body.classList.add(themeCls);
+
+    // Keep the PWA status bar color in sync with the period
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', period.themeColor);
   }
 
   function getPeriodLabel(zone) {
