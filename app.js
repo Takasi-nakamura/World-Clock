@@ -91,6 +91,7 @@
   const favoritesList  = document.getElementById('favoritesList');
   const allTimezonesList = document.getElementById('allTimezonesList');
   const btnAddCity     = document.getElementById('btnAddCity');
+  const btnLiquidGlass = document.getElementById('btnLiquidGlass');
   const btnCompare     = document.getElementById('btnCompare');
   const sheetOverlay   = document.getElementById('sheetOverlay');
   const cityDetailSheet= document.getElementById('cityDetailSheet');
@@ -225,6 +226,31 @@
     } catch (e) {
       console.warn('Failed to save comparison state:', e);
     }
+  }
+
+  // ── Liquid Glass UI (experimental) ───────────────
+  const STORAGE_LG = 'world-clock-liquid-glass';
+
+  function applyLiquidGlass(on) {
+    document.body.classList.toggle('lg-mode', on);
+    btnLiquidGlass.classList.toggle('active', on);
+    btnLiquidGlass.setAttribute('aria-pressed', String(on));
+    btnLiquidGlass.title = on
+      ? '普通のUIに戻す'
+      : 'Liquid Glass UI（実験的）に切替';
+  }
+
+  function initLiquidGlass() {
+    let on = false;
+    try { on = localStorage.getItem(STORAGE_LG) === '1'; } catch {}
+    applyLiquidGlass(on);
+
+    btnLiquidGlass.addEventListener('click', () => {
+      const next = !document.body.classList.contains('lg-mode');
+      applyLiquidGlass(next);
+      try { localStorage.setItem(STORAGE_LG, next ? '1' : '0'); } catch {}
+      showToast(next ? 'Liquid Glass UI（実験的）' : '普通のUIに戻しました');
+    });
   }
 
   // ── Events ───────────────────────────────────────
@@ -520,7 +546,7 @@
 
       let html = '';
       if (addedInResults.length > 0) {
-        html += '<li class="city-item" style="opacity:0.5;pointer-events:none"><span class="city-item-name">✓ 追加済み</span></li>';
+        html += '<li class="city-item city-item-note"><span class="city-item-name">✓ 追加済み</span></li>';
         addedInResults.forEach(z => {
           html += `<li class="city-item added" data-zone="${z.zone}" data-name="${escHtml(z.name)}">
             <span class="city-item-name">${escHtml(z.name)}</span>
@@ -535,7 +561,7 @@
         </li>`;
       });
 
-      allTimezonesList.innerHTML = html || '<li class="city-item"><span class="city-item-name" style="color:var(--text-tertiary)">該当なし</span></li>';
+      allTimezonesList.innerHTML = html || '<li class="city-item city-item-note"><span class="city-item-name">該当なし</span></li>';
       favoritesList.innerHTML = '';
     } else {
       const nonFavs = filtered.filter(z => !existingZones.has(z.zone));
@@ -552,7 +578,7 @@
       }
 
       if (nonFavs.length === 0) {
-        allTimezonesList.innerHTML = '<li class="city-item"><span class="city-item-name" style="color:var(--text-tertiary)">すべての都市を追加済みです</span></li>';
+        allTimezonesList.innerHTML = '<li class="city-item city-item-note"><span class="city-item-name">すべての都市を追加済みです</span></li>';
       } else {
         allTimezonesList.innerHTML = nonFavs.map(z => `
           <li class="city-item" data-zone="${z.zone}" data-name="${escHtml(z.name)}">
@@ -1258,6 +1284,7 @@
     }
 
     bindEvents();
+    initLiquidGlass();
     initIcons();
     tick();
   }

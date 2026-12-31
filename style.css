@@ -22,13 +22,21 @@
   --radius-lg: 20px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
-  /* Font stack — WDXL Lubrifont JP N as primary */
-  --font-primary: -apple-system, BlinkMacSystemFont, "Segoe UI", "Yu Gothic", "Meiryo", sans-serif;
-  
+  /* Font stack — Noto Sans JP for all regular Japanese text */
+  --font-primary: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+
+  /* Theme display font — ONLY for the logo text and clock time values */
+  --font-display: "WDXL Lubrifont JP N", var(--font-primary), sans-serif;
+
   /* Accent colors */
   --accent-blue: #007aff;
   --accent-green: #34c759;
   --accent-orange: #ff9500;
+  --accent-yellow: #ffcc00;
+
+  /* Header / chrome */
+  --header-bg: rgba(255, 255, 255, 0.92);
+  --header-height: 78px;
 }
 
 html { font-size: 16px; }
@@ -56,7 +64,7 @@ body {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
   z-index: 100;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--header-bg);
   backdrop-filter: blur(30px) saturate(180%);
   -webkit-backdrop-filter: blur(30px) saturate(180%);
   border-bottom: 0.5px solid var(--border);
@@ -83,7 +91,44 @@ body {
   letter-spacing: -0.01em;
   color: var(--text-primary);
   white-space: nowrap;
-  font-family: "WDXL Lubrifont JP N", var(--font-primary), sans-serif;
+  font-family: var(--font-display);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-glass-toggle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-glass-toggle:hover {
+  background: rgba(0, 122, 255, 0.08);
+  transform: scale(1.05);
+}
+.btn-glass-toggle:active { transform: scale(0.92); }
+.btn-glass-toggle i { width: 22px; height: 22px; stroke-width: 2.25; }
+
+.btn-glass-toggle.active {
+  color: var(--accent-blue);
+  background: rgba(0, 122, 255, 0.12);
+}
+.btn-glass-toggle.active svg {
+  fill: rgba(0, 122, 255, 0.25);
+  filter: drop-shadow(0 2px 4px rgba(0, 122, 255, 0.3));
 }
 
 .btn-add {
@@ -119,7 +164,7 @@ body {
 /* ===== Add City Dropdown ===== */
 .add-dropdown {
   position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 56px);
+  top: calc(env(safe-area-inset-top, 0px) + var(--header-height));
   right: 12px;
   left: 12px;
   max-width: 420px;
@@ -183,7 +228,7 @@ body {
   padding: 8px 16px 6px;
 }
 
-.star-icon { width: 12px; height: 12px; fill: #ffcc00; stroke: none; }
+.star-icon { width: 12px; height: 12px; fill: var(--accent-yellow); stroke: none; }
 
 .city-list { list-style: none; }
 
@@ -208,6 +253,13 @@ body {
 
 .city-item-name { font-size: 1.1rem; color: var(--text-primary); }
 .city-item-utc { font-size: 0.95rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+/* Non-interactive rows in the dropdown (section note / empty result) */
+.city-item-note {
+  color: var(--text-tertiary);
+  cursor: default;
+  pointer-events: none;
+}
 
 /* ===== Clocks Grid ===== */
 .clocks-grid {
@@ -330,9 +382,9 @@ body {
 .btn-star i { width: 18px; height: 18px; transition: all 0.2s ease; }
 .btn-remove i { width: 16px; height: 16px; }
 
-.btn-star.starred { color: #ffcc00; }
+.btn-star.starred { color: var(--accent-yellow); }
 .btn-star.starred svg { 
-  fill: #ffcc00; 
+  fill: var(--accent-yellow); 
   filter: drop-shadow(0 2px 4px rgba(255, 204, 0, 0.3));
 }
 
@@ -346,7 +398,7 @@ body {
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
   line-height: 1.1;
-  font-family: "WDXL Lubrifont JP N", var(--font-primary), sans-serif;
+  font-family: var(--font-display);
   transition: all 0.3s ease;
 }
 
@@ -390,7 +442,7 @@ body {
 }
 
 .period-morning { background: rgba(255, 159, 10, 0.16); color: #b8740a; }   /* 🌅 朝 */
-.period-day     { background: rgba(0, 122, 255, 0.12); color: #007aff; }    /* ☀️ 昼 */
+.period-day     { background: rgba(0, 122, 255, 0.12); color: var(--accent-blue); }    /* ☀️ 昼 */
 .period-evening { background: rgba(255, 120, 30, 0.16); color: #a43f07; }   /* 🌇 夕 */
 .period-night   { background: rgba(88, 86, 214, 0.14); color: #4740b5; }    /* 🌙 夜 */
 
@@ -482,7 +534,7 @@ body {
   margin: 12px auto 0;
 }
 
-.sheet-content { padding: 8px 24px 32px; }
+.sheet-content { padding: 8px 24px calc(32px + var(--safe-bottom)); }
 
 .sheet-title {
   font-size: 1.55rem;
@@ -525,6 +577,18 @@ body {
   font-weight: 600;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
+}
+
+/* Clock time value in the detail sheet — display font, like the cards */
+#detailCurrentTime { font-family: var(--font-display); }
+
+/* Period value in the detail sheet — styled as a pill, same as the card badge */
+.detail-value[class*="period-"] {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 14px;
+  border-radius: 999px;
+  font-size: 1.05rem;
 }
 
 /* Detail analog clock */
@@ -573,7 +637,7 @@ body {
   background-position: right 12px center;
 }
 
-.compare-select:focus { border-color: #007aff; }
+.compare-select:focus { border-color: var(--accent-blue); }
 
 /* Toggle switch */
 .toggle-row {
@@ -618,7 +682,7 @@ body {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 
-.toggle-switch input:checked + .toggle-slider { background: #34c759; }
+.toggle-switch input:checked + .toggle-slider { background: var(--accent-green); }
 .toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
 
 /* Dial row */
@@ -715,7 +779,7 @@ body {
 
 .preset-chip.selected,
 .preset-card.selected {
-  border-color: #007aff;
+  border-color: var(--accent-blue);
   background: rgba(0, 122, 255, 0.08);
 }
 
@@ -876,6 +940,133 @@ body {
   height: 4px;
   border-radius: 50%;
   background: var(--bg-secondary);
+}
+
+/* ===== Liquid Glass UI (experimental) =====
+   Applied when <body class="lg-mode"> is set via the header droplet toggle.
+   Translucent, blurred "glass" surfaces over a soft color gradient. */
+
+body.lg-mode {
+  background:
+    radial-gradient(1200px 800px at 15% 10%, rgba(96, 165, 250, 0.35), transparent 60%),
+    radial-gradient(1000px 700px at 85% 20%, rgba(196, 181, 253, 0.35), transparent 60%),
+    radial-gradient(1100px 800px at 70% 90%, rgba(253, 164, 175, 0.30), transparent 60%),
+    radial-gradient(900px 700px at 20% 85%, rgba(253, 230, 138, 0.30), transparent 60%),
+    #eef1f6;
+  background-attachment: fixed;
+}
+
+/* Header */
+body.lg-mode .header {
+  background: rgba(255, 255, 255, 0.45);
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 4px 30px rgba(31, 38, 135, 0.08);
+}
+
+/* Clock cards — frosted glass with a glossy top sheen */
+body.lg-mode .clock-card {
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.12),
+              inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+body.lg-mode .clock-card::before {
+  opacity: 1;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.15) 100%);
+}
+
+body.lg-mode .clock-card:hover {
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 12px 40px rgba(31, 38, 135, 0.16),
+              inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+body.lg-mode .clock-card.selected {
+  border-color: rgba(0, 122, 255, 0.45);
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.12),
+              0 0 0 1.5px rgba(0, 122, 255, 0.35),
+              inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Add-city dropdown */
+body.lg-mode .add-dropdown {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 12px 40px rgba(31, 38, 135, 0.18);
+}
+
+body.lg-mode .dropdown-search-wrapper {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+body.lg-mode .city-item:hover { background: rgba(255, 255, 255, 0.5); }
+body.lg-mode .city-item:active { background: rgba(255, 255, 255, 0.7); }
+
+/* Bottom sheets */
+body.lg-mode .bottom-sheet {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border-top: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 -12px 40px rgba(31, 38, 135, 0.15);
+}
+
+body.lg-mode .bottom-sheet-overlay { background: rgba(20, 20, 30, 0.25); }
+
+body.lg-mode .sheet-handle { background: rgba(60, 60, 67, 0.35); }
+
+/* Inner surfaces inside sheets */
+body.lg-mode .compare-select,
+body.lg-mode .toggle-row,
+body.lg-mode .dial-btn,
+body.lg-mode .preset-chip,
+body.lg-mode .preset-card,
+body.lg-mode .detail-clock-face {
+  background: rgba(255, 255, 255, 0.5);
+  border-color: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+body.lg-mode .dial-btn:hover,
+body.lg-mode .preset-chip:hover,
+body.lg-mode .preset-card:hover { background: rgba(255, 255, 255, 0.75); }
+
+body.lg-mode .preset-chip.selected,
+body.lg-mode .preset-card.selected {
+  background: rgba(0, 122, 255, 0.12);
+  border-color: rgba(0, 122, 255, 0.5);
+}
+
+/* Floating compare button — dark glass */
+body.lg-mode .compare-btn {
+  background: rgba(28, 28, 30, 0.65);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.25),
+              inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+body.lg-mode .compare-btn:hover { background: rgba(28, 28, 30, 0.78); }
+
+/* Toast — brighter glass */
+body.lg-mode .toast {
+  background: rgba(28, 28, 30, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Header toggle button in glass mode */
+body.lg-mode .btn-glass-toggle.active {
+  background: rgba(255, 255, 255, 0.6);
+  border: 0.5px solid rgba(255, 255, 255, 0.8);
 }
 
 /* ===== Responsive — Mobile First ===== */
